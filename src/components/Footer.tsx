@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ExternalLinkIcon } from "./Icons";
 
+const PROTOTYPE_URL = `${import.meta.env.BASE_URL}prototype/gpl-interaction-prototype.html`;
+
 export function Footer() {
   return (
     <footer className="site-footer">
@@ -18,6 +20,9 @@ export function Footer() {
           <Link to="/">GPL home page</Link>
           <Link to="/search">Part search</Link>
           <Link to="/assumptions">Sources &amp; assumptions</Link>
+          <a href={PROTOTYPE_URL} target="_blank" rel="noreferrer">
+            Interaction prototype <ExternalLinkIcon />
+          </a>
         </div>
         <div>
           <h3>Public references</h3>

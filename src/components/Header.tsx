@@ -3,6 +3,8 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAppState } from "../state/AppState";
 import { CartIcon, CloseIcon, MenuIcon, SearchIcon } from "./Icons";
 
+const PROTOTYPE_URL = `${import.meta.env.BASE_URL}prototype/gpl-interaction-prototype.html`;
+
 export function Header() {
   const { cartCount, openCart } = useAppState();
   const navigate = useNavigate();
@@ -30,6 +32,9 @@ export function Header() {
             </a>
             <span className="utility-divider" aria-hidden="true" />
             <Link to="/assumptions">Reconstruction notes</Link>
+            <a href={PROTOTYPE_URL} target="_blank" rel="noreferrer">
+              Interaction prototype
+            </a>
           </div>
         </div>
       </div>
