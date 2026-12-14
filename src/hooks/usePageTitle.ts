@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-export function usePageTitle(title: string) {
+export function usePageTitle(title: string, site = "色谱质谱通用平台") {
   useEffect(() => {
-    document.title = `${title} | Graphical Parts Locator`;
-  }, [title]);
+    document.title = site ? `${title} | ${site}` : title;
+  }, [title, site]);
 }

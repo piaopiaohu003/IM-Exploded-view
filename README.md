@@ -1,4 +1,33 @@
-# Graphical Parts Locator — reconstruction
+# 色谱质谱通用平台 · Chromatography & MS Atlas
+
+A Chinese-language, brand-agnostic portal for chromatography and mass spectrometry, built on top of the existing
+Waters Graphical Parts Locator reconstruction. The portal organizes technology, applications, solutions, case
+studies, resources, and a cross-brand graphical parts locator, while the original Waters catalogue remains
+available as a dedicated archive at `/#/catalog`.
+
+## Portal structure
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Portal home: hero, technology / application / solution / case / resource modules, locator band |
+| `/technologies`, `/technologies/:slug` | LC/UHPLC, LC-MS/MS, GC/GC-MS, sample prep, columns, data & compliance |
+| `/products` | Product lines by task, brand coverage matrix, archive and locator entry points |
+| `/applications`, `/applications/:slug` | Pharma, food, environment, clinical, chemical/materials, forensic |
+| `/solutions`, `/solutions/:slug` | Method development, trace quantitation, high throughput, biopharma, service & parts |
+| `/cases`, `/cases/:slug` | Four clearly labelled demo case studies with metrics |
+| `/resources`, `/resources/:slug` | Application notes, white papers, selection guide, maintenance, glossary |
+| `/explore?q=` | Cross-content search over every entry (Chinese terms, abbreviations, English keywords) |
+| `/about` | Positioning, content principles, provenance, roadmap, disclaimer |
+| `/catalog` | Waters reconstruction archive (original home page and workflows) |
+| `/atlas` | Universal multi-brand graphical locator (see below) |
+
+Content is defined in [`src/portal/content.ts`](src/portal/content.ts) with one shared `Entry` model
+(`technology | application | solution | case | resource`), so a new category or detail page only needs data.
+Portal styles live in [`src/portal/portal.css`](src/portal/portal.css), scoped under `.portal-shell` so the
+archive pages and `.atlas` keep their own visual systems.
+
+Terminology convention: Chinese name followed by abbreviation on first use, e.g. 液相色谱-串联质谱（LC-MS/MS）,
+二极管阵列检测器（DAD）, 定量限（LOQ）, 系统适用性试验（SST）. Brand and model names remain unchanged.
 
 A runnable reconstruction of the retired **Waters Graphical Parts Locator**. It preserves the original locate-by-schematic workflow:
 
@@ -24,7 +53,7 @@ npm run preview
 
 The app uses hash routing, so the built `dist/` folder works from a static host without rewrite rules.
 
-## Included workflows
+## Waters archive workflows (`/#/catalog`)
 
 - Product hierarchy: category → family / system menu → module → assembly → part
 - Interactive SVG schematics with numbered hotspots and interior/exterior/rear views

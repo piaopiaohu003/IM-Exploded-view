@@ -59,7 +59,8 @@ export function PartPage() {
 
   const crumbs = primary
     ? [
-        { label: "GPL Home Page", to: "/" },
+        { label: "首页", to: "/" },
+        { label: "Waters 重建档案", to: "/catalog" },
         { label: primary.category.shortName },
         { label: `${primary.family.shortName} Menu`, to: `/family/${primary.family.id}` },
         { label: primary.product.shortName, to: `/product/${primary.product.id}` },
@@ -70,8 +71,9 @@ export function PartPage() {
         { label: part.partNumber },
       ]
     : [
-        { label: "GPL Home Page", to: "/" },
-        { label: "Part search", to: "/search" },
+        { label: "首页", to: "/" },
+        { label: "Waters 重建档案", to: "/catalog" },
+        { label: "零件搜索", to: "/search" },
         { label: part.partNumber },
       ];
 

@@ -104,7 +104,8 @@ export function ProductPage() {
       <div className="container">
         <Breadcrumbs
           items={[
-            { label: "GPL Home Page", to: "/" },
+            { label: "首页", to: "/" },
+            { label: "Waters 重建档案", to: "/catalog" },
             { label: categoryInfo.shortName },
             { label: `${family.shortName} Menu`, to: `/family/${family.id}` },
             { label: product.shortName },
