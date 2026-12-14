@@ -11,6 +11,7 @@ import type {
   Brand,
   InstrumentModel,
   Part,
+  PartRecord,
   Provenance,
   SearchHit,
 } from "./types";
@@ -391,6 +392,8 @@ export function LocatorPage() {
   const [selection, setSelection] = useState<{ kind: "module" | "part"; id: string } | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [scopeBrandId, setScopeBrandId] = useState(liveBrand.id);
+  const [scopeModelId, setScopeModelId] = useState(initialModels[0]?.id ?? "all");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const brand = registry.brandById.get(brandId) ?? registry.brands[0];
@@ -404,23 +407,57 @@ export function LocatorPage() {
     selection?.kind === "module" ? selection.id : selectedPart?.moduleIds[0];
 
   const hits = useMemo(() => searchParts(registry, query), [query]);
+
+  const scopeBrands = useMemo(
+    () =>
+      registry.brands.filter(
+        (item) => item.status !== "planned" && (registry.modelsByBrand.get(item.id)?.length ?? 0) > 0,
+      ),
+    [],
+  );
+
+  const scopeModels = useMemo(() => {
+    if (scopeBrandId === "all") {
+      return scopeBrands.flatMap((item) => registry.modelsByBrand.get(item.id) ?? []);
+    }
+    return registry.modelsByBrand.get(scopeBrandId) ?? [];
+  }, [scopeBrandId, scopeBrands]);
+
+  const scopeRecords = useMemo(
+    () =>
+      registry.partRecords.filter((record) => {
+        if (record.brand.status === "planned") return false;
+        if (scopeBrandId !== "all" && record.brand.id !== scopeBrandId) return false;
+        if (scopeModelId !== "all" && record.model.id !== scopeModelId) return false;
+        return true;
+      }),
+    [scopeBrandId, scopeModelId],
+  );
+
   const categories = useMemo(
-    () => Array.from(new Set(model?.parts.map((part) => part.category) ?? [])),
-    [model],
+    () => Array.from(new Set(scopeRecords.map((record) => record.part.category))),
+    [scopeRecords],
   );
-  const listedParts = useMemo(
-    () => (model?.parts ?? []).filter((part) => category === "all" || part.category === category),
-    [model, category],
+
+  const listedRecords = useMemo(
+    () => scopeRecords.filter((record) => category === "all" || record.part.category === category),
+    [scopeRecords, category],
   );
+
   const grouped = useMemo(() => {
-    const map = new Map<string, Part[]>();
-    for (const part of listedParts) {
-      const list = map.get(part.category) ?? [];
-      list.push(part);
-      map.set(part.category, list);
+    const map = new Map<string, PartRecord[]>();
+    for (const record of listedRecords) {
+      const list = map.get(record.part.category) ?? [];
+      list.push(record);
+      map.set(record.part.category, list);
     }
     return Array.from(map.entries());
-  }, [listedParts]);
+  }, [listedRecords]);
+
+  const scopeBrandLabel =
+    scopeBrandId === "all" ? "全部品牌" : registry.brandById.get(scopeBrandId)?.shortName ?? "";
+  const scopeModelLabel =
+    scopeModelId === "all" ? "全部型号" : registry.modelById.get(scopeModelId)?.shortName ?? "";
 
   function selectBrand(nextBrandId: string) {
     const nextModels = registry.modelsByBrand.get(nextBrandId) ?? [];
@@ -430,6 +467,8 @@ export function LocatorPage() {
     setSelection(null);
     setQuery("");
     setCategory("all");
+    setScopeBrandId(nextBrandId);
+    setScopeModelId(nextModels[0]?.id ?? "all");
   }
 
   function selectModel(nextModelId: string) {
@@ -439,6 +478,66 @@ export function LocatorPage() {
     setSelection(null);
     setQuery("");
     setCategory("all");
+    if (next) {
+      setScopeBrandId(next.brandId);
+      setScopeModelId(next.id);
+    }
+  }
+
+  function selectScopeBrand(nextScopeId: string) {
+    setScopeBrandId(nextScopeId);
+    setCategory("all");
+    setQuery("");
+    if (nextScopeId === "all") {
+      setScopeModelId("all");
+      return;
+    }
+    const nextModel = (registry.modelsByBrand.get(nextScopeId) ?? [])[0];
+    setScopeModelId(nextModel?.id ?? "all");
+    if (nextModel) {
+      setBrandId(nextScopeId);
+      setModelId(nextModel.id);
+      setViewId(nextModel.views[0]?.id ?? "");
+      setSelection(null);
+    }
+  }
+
+  function selectScopeModel(nextScopeId: string) {
+    setScopeModelId(nextScopeId);
+    setCategory("all");
+    setQuery("");
+    if (nextScopeId === "all") {
+      if (scopeBrandId === "all") return;
+      const first = (registry.modelsByBrand.get(scopeBrandId) ?? [])[0];
+      if (first) {
+        setBrandId(scopeBrandId);
+        setModelId(first.id);
+        setViewId(first.views[0]?.id ?? "");
+        setSelection(null);
+      }
+      return;
+    }
+    const next = registry.modelById.get(nextScopeId);
+    if (!next) return;
+    setBrandId(next.brandId);
+    setModelId(next.id);
+    setViewId(next.views[0]?.id ?? "");
+    setSelection(null);
+  }
+
+  function openRecord(record: PartRecord) {
+    setBrandId(record.brand.id);
+    setModelId(record.model.id);
+    setViewId(partViewId(record.model, record.part.id));
+    setSelection({ kind: "part", id: record.part.id });
+    setQuery("");
+    setCategory("all");
+  }
+
+  function openIndexRecord(record: PartRecord) {
+    setScopeBrandId(record.brand.id);
+    setScopeModelId(record.model.id);
+    openRecord(record);
   }
 
   function selectView(nextViewId: string) {
@@ -460,12 +559,9 @@ export function LocatorPage() {
   }
 
   function openSearchHit(hit: SearchHit) {
-    setBrandId(hit.brand.id);
-    setModelId(hit.model.id);
-    setViewId(partViewId(hit.model, hit.part.id));
-    setSelection({ kind: "part", id: hit.part.id });
-    setCategory("all");
-    setQuery("");
+    setScopeBrandId(hit.brand.id);
+    setScopeModelId(hit.model.id);
+    openRecord(hit);
   }
 
   function openModel(nextModelId: string) {
@@ -478,6 +574,8 @@ export function LocatorPage() {
     setSelection(null);
     setQuery("");
     setCategory("all");
+    setScopeBrandId(next.brandId);
+    setScopeModelId(next.id);
   }
 
   useEffect(() => {
@@ -648,8 +746,13 @@ export function LocatorPage() {
               <div>
                 <span className="at-eyebrow">{query ? "GLOBAL SEARCH" : "PARTS INDEX"}</span>
                 <h2>{query ? "全局搜索结果" : "零件清单"}</h2>
+                {!query && (
+                  <small className="at-scope-summary">
+                    {scopeBrandLabel} · {scopeModelLabel}
+                  </small>
+                )}
               </div>
-              <span className="at-count-pill">{query ? hits.length : listedParts.length}</span>
+              <span className="at-count-pill">{query ? hits.length : listedRecords.length}</span>
             </div>
 
             {query ? (
@@ -662,6 +765,41 @@ export function LocatorPage() {
               />
             ) : (
               <>
+                <div className="at-scope-bar">
+                  <label className="at-scope-field">
+                    <span>品牌筛选</span>
+                    <select
+                      value={scopeBrandId}
+                      onChange={(event) => selectScopeBrand(event.target.value)}
+                      aria-label="按品牌筛选零件"
+                    >
+                      <option value="all">全部品牌</option>
+                      {scopeBrands.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="at-scope-field">
+                    <span>型号切换</span>
+                    <select
+                      value={scopeModelId}
+                      onChange={(event) => selectScopeModel(event.target.value)}
+                      aria-label="按型号筛选零件"
+                    >
+                      <option value="all">全部型号</option>
+                      {scopeModels.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {scopeBrandId === "all"
+                            ? `${registry.brandById.get(item.brandId)?.shortName ?? ""} ${item.shortName}`
+                            : item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
                 <div className="at-filter-chips" role="group" aria-label="按零件类别筛选">
                   <button
                     type="button"
@@ -683,20 +821,27 @@ export function LocatorPage() {
                 </div>
 
                 <div className="at-part-groups">
-                  {grouped.map(([group, parts]) => (
+                  {grouped.length === 0 && (
+                    <div className="at-empty-list">
+                      <p>该筛选下暂无零件。</p>
+                      <small>尝试切换品牌、型号或零件类别。</small>
+                    </div>
+                  )}
+                  {grouped.map(([group, records]) => (
                     <section key={group} className="at-part-group">
                       <h3>
                         {group}
-                        <span>{parts.length}</span>
+                        <span>{records.length}</span>
                       </h3>
-                      {parts.map((part) => {
-                        const active = selectedPart?.id === part.id;
+                      {records.map((record) => {
+                        const part = record.part;
+                        const active = selectedPart?.id === part.id && model?.id === record.model.id;
                         return (
                           <button
                             type="button"
-                            key={part.id}
+                            key={`${record.model.id}-${part.id}`}
                             className={`at-part-row${active ? " is-selected" : ""}`}
-                            onClick={() => focusPart(part)}
+                            onClick={() => openIndexRecord(record)}
                             aria-pressed={active}
                           >
                             <span className="at-part-glyph">
@@ -705,6 +850,11 @@ export function LocatorPage() {
                             <span className="at-part-main">
                               <span className="at-part-name">{part.name}</span>
                               <span className="at-part-sku">{part.sku}</span>
+                              {scopeModelId === "all" && (
+                                <span className="at-part-scope">
+                                  {record.brand.shortName} · {record.model.shortName}
+                                </span>
+                              )}
                             </span>
                             <span
                               className={`at-avail-dot at-avail-dot-${AVAILABILITY[part.availability].tone}`}

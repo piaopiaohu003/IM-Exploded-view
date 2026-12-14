@@ -11,7 +11,7 @@ import {
   solutions,
   technologies,
 } from "./content";
-import { MiniChromatogram, SignalPlate } from "./PortalArt";
+import { MiniChromatogram, SignalPlate, TechGlyph } from "./PortalArt";
 import "./portal.css";
 
 const ENTRIES = [
@@ -133,21 +133,35 @@ export function PortalHomePage() {
             {technologies.map((tech, index) => (
               <Link className="tech-card" to={`/technologies/${tech.slug}`} key={tech.slug}>
                 <div className="tech-card-top">
-                  <span className="tech-card-code">{tech.code}</span>
-                  <span className="tech-card-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="tech-card-glyph">
+                    <TechGlyph kind={tech.slug} />
+                  </span>
+                  <span className="tech-card-meta">
+                    <span className="tech-card-code">{tech.code}</span>
+                    <span className="tech-card-index">{String(index + 1).padStart(2, "0")}</span>
+                  </span>
                 </div>
                 <h3>{tech.shortTitle ?? tech.title}</h3>
+                <div className="tech-card-tagline">{tech.tagline}</div>
                 <p>{tech.summary}</p>
-                <div className="portal-tags">
-                  {tech.tags.slice(0, 3).map((tag) => (
-                    <span className="portal-tag" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
+                {tech.metrics?.[0] && (
+                  <div className="tech-card-stat">
+                    <strong>{tech.metrics[0].value}</strong>
+                    <span>{tech.metrics[0].label}</span>
+                  </div>
+                )}
+                <div className="tech-card-foot">
+                  <div className="portal-tags">
+                    {tech.tags.slice(0, 2).map((tag) => (
+                      <span className="portal-tag" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="tech-card-more">
+                    查看 <ArrowRightIcon />
+                  </span>
                 </div>
-                <span className="tech-card-arrow">
-                  <ArrowRightIcon />
-                </span>
               </Link>
             ))}
           </div>

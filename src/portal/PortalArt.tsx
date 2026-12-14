@@ -117,3 +117,59 @@ export function MiniChromatogram({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** 技术方向线稿图标，用于首页技术卡片。 */
+export function TechGlyph({ kind }: { kind: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        {kind === "lc" && (
+          <>
+            <path d="M5 32h30M6 32V9" />
+            <path d="M8 30h7c1.8 0 2.4-.9 2.8-3.4.8-4.8 2.2-7.6 4.2-7.6s3.4 2.8 4.2 7.6c.4 2.5 1 3.4 2.8 3.4H33" />
+            <path d="M8 17h4" stroke="#c2501c" />
+          </>
+        )}
+        {kind === "lc-ms" && (
+          <>
+            <path d="M5 30h12" />
+            <path d="M6 30h4c1.4 0 1.8-.8 2.2-3 .7-4 1.7-6.2 3.3-6.2s2.6 2.2 3.3 6.2c.4 2.2.8 3 2.2 3" />
+            <path d="M24 30v-6M27.5 30V18M31 30v-9M34.5 30V15" stroke="#c2501c" />
+          </>
+        )}
+        {kind === "gc-ms" && (
+          <>
+            <path d="M6 10v20h5l3-8 4 8 4-10 4 10h6V10" />
+            <path d="M12 10V8h3v2M19 10V8h3v2M26 10V8h3v2" />
+            <path d="M8 34h6M20 34h6" stroke="#c2501c" />
+          </>
+        )}
+        {kind === "sample-prep" && (
+          <>
+            <path d="M16 7h8v6l4 5v12a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3V18l4-5z" />
+            <path d="M12 26h16" />
+            <path d="M18 29h4" stroke="#c2501c" />
+            <path d="M30 10v6M27 13h6" />
+          </>
+        )}
+        {kind === "columns" && (
+          <>
+            <rect x="15" y="6" width="10" height="26" rx="2" />
+            <path d="M15 12h10M15 20h10M15 26h10" />
+            <path d="M20 32v4M16 36h8" />
+            <path d="M29 12v12" stroke="#c2501c" />
+            <path d="M27 22l2 3 2-3" />
+          </>
+        )}
+        {kind === "informatics" && (
+          <>
+            <path d="M6 32h28M6 32V8" />
+            <path d="M11 26h4M18 21h4M25 15h4" stroke="#c2501c" />
+            <path d="M11 12v8M18 12v6M25 12v6" />
+            <path d="M29 8l3 3 4-6" />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}

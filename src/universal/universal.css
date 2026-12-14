@@ -476,6 +476,52 @@
   text-align: center;
 }
 
+.at-scope-summary {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.4px;
+  color: var(--at-muted);
+}
+
+.at-scope-bar {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--at-line-soft);
+  background: #f7f4ec;
+}
+
+.at-scope-field {
+  display: grid;
+  gap: 4px;
+}
+
+.at-scope-field > span {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--at-muted);
+}
+
+.at-scope-field select {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--at-line);
+  border-radius: 3px;
+  background: var(--at-surface);
+  color: var(--at-ink);
+  font-size: 12px;
+}
+
+.at-scope-field select:focus-visible {
+  outline: 2px solid var(--at-accent);
+  outline-offset: 1px;
+}
+
 /* ------------------------------------------------------------ parts index */
 
 .at-filter-chips {
@@ -589,6 +635,13 @@
   font-size: 9.5px;
   color: var(--at-muted);
   letter-spacing: 0.2px;
+}
+
+.at-part-scope {
+  font-family: var(--at-mono);
+  font-size: 9px;
+  letter-spacing: 0.2px;
+  color: #8a6a52;
 }
 
 .at-avail-dot {
