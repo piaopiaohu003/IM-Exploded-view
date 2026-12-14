@@ -397,6 +397,77 @@
   }
   .view-hint button { color: var(--amber); text-decoration: underline; font-size: 10.5px; }
 
+  /* ------------------------------------------------------ hierarchy view */
+  .up-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #fff;
+    font-size: 11.5px;
+    color: var(--navy-600);
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .up-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .up-btn:disabled { opacity: .5; cursor: default; }
+
+  .overview {
+    flex: 1;
+    overflow: auto;
+    padding: 18px 20px 22px;
+    background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f7fafc 70%, #eef4f8 100%);
+  }
+  .ov-head {
+    font-size: 10.5px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    margin-bottom: 10px;
+  }
+  .ov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+    gap: 10px;
+  }
+  .ov-card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    padding: 12px 13px;
+    text-align: left;
+    transition: border-color .12s, box-shadow .12s, transform .12s;
+  }
+  .ov-card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 6px 18px rgba(11, 42, 74, .1);
+    transform: translateY(-1px);
+  }
+  .ov-card h3 { margin: 0 0 4px; font-size: 12.5px; color: var(--navy); line-height: 1.35; }
+  .ov-card p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+  .ov-meta { display: flex; gap: 10px; margin-top: 9px; font-size: 9.5px; color: var(--muted-light); }
+  .ov-meta b { color: var(--navy-600); font-size: 11.5px; }
+  .ov-card .ov-cta { display: block; margin-top: 8px; font-size: 10.5px; color: var(--cyan); }
+
+  .hier-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+    background: #fff;
+    margin-bottom: 7px;
+    text-align: left;
+  }
+  .hier-row:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+  .hier-row .hn { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .hier-row .hc { margin-left: auto; font-size: 10px; color: var(--muted-light); white-space: nowrap; }
+
   /* ---------------------------------------------------------------- detail */
   .detail .pane-body { padding: 10px; }
   .prod-brief {
@@ -763,6 +834,7 @@
 
   <section class="pane stage">
     <div class="stage-bar">
+      <button class="up-btn" data-action="up" id="upBtn" title="返回上一级">← 返回上一级</button>
       <div class="stage-title">
         <h1 id="stageTitle">—</h1>
         <p id="stageSub"></p>
@@ -770,10 +842,11 @@
       <div class="tabs" id="viewTabs"></div>
       <div class="zoom" id="zoom"></div>
     </div>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" id="canvasWrap">
       <div class="layer" id="layer"></div>
     </div>
-    <div class="stage-foot">
+    <div class="overview" id="overview" hidden></div>
+    <div class="stage-foot" id="stageFoot">
       <div class="sf-caption" id="stageCaption"></div>
       <div class="sf-tools">
         <div class="finder">
@@ -839,7 +912,9 @@ const state = {
   query: "",
   treeQuery: "",
   notes: false,
-  quote: 0
+  quote: 0,
+  level: "product",
+  focus: null
 };
 const collapsed = new Set();
 
@@ -1147,7 +1222,7 @@ function renderTree() {
       if (!isFamOpen) return;
       fam.products.forEach(pid => {
         const p = PRODUCTS[pid];
-        html += '<button class="node prod ' + (pid === state.productId ? "active" : "") + '" data-action="prod" data-id="' + pid + '">' +
+        html += '<button class="node prod ' + (pid === state.productId && state.level === "product" ? "active" : "") + '" data-action="prod" data-id="' + pid + '">' +
           '<span class="dot"></span><span>' + p.treeName + '</span>' +
           '<span class="count">' + p.assemblies.length + '</span></button>';
       });
@@ -1166,17 +1241,210 @@ function boxIcon() {
   return '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.4" y="3" width="11.2" height="10" rx="1"/><path d="M2.4 6.2h11.2M6 6.2V13"/></svg>';
 }
 
-function renderCrumb() {
+function categoryById(id) {
+  return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+}
+function familyById(id) {
+  for (const c of CATEGORIES) {
+    const f = c.families.find(x => x.id === id);
+    if (f) return f;
+  }
+  return CATEGORIES[0].families[0];
+}
+function partCountOf(productIds) {
+  const set = new Set();
+  productIds.forEach(id => PRODUCTS[id].assemblies.forEach(a => a.parts.forEach(n => set.add(n))));
+  return set.size;
+}
+
+function setLevel(level, focus) {
+  state.level = level;
+  state.focus = focus || null;
+  state.assemblyId = null;
+  state.partNo = null;
+  state.query = "";
+  const f = $("#finder");
+  if (f) f.value = "";
+  const c = $("#finderClear");
+  if (c) c.style.display = "none";
+  renderAll();
+}
+function goHome() { setLevel("home"); }
+function goCategory(id) { setLevel("category", id); }
+function goFamily(id) { setLevel("family", id); }
+function categoryOfFamily(famId) {
+  for (const c of CATEGORIES) {
+    if (c.families.some(f => f.id === famId)) return c.id;
+  }
+  return CATEGORIES[0].id;
+}
+function goUp() {
   const p = product();
-  $("#crumb").innerHTML =
-    '<button data-action="home">GPL Home Page</button><span class="sep">›</span>' +
-    '<button data-action="cat-jump" data-id="' + p.category + '">' + p.categoryName + '</button><span class="sep">›</span>' +
-    '<button data-action="fam-jump">' + p.familyName + '</button><span class="sep">›</span>' +
+  if (state.level === "product") {
+    /* step back through the drill-down before leaving the instrument */
+    if (state.partNo) {
+      state.partNo = null;
+      renderStage();
+      renderDetail();
+      return;
+    }
+    if (state.assemblyId) {
+      state.assemblyId = null;
+      renderStage();
+      renderDetail();
+      return;
+    }
+    goFamily(p.family);
+    return;
+  }
+  if (state.level === "family") goCategory(categoryOfFamily(state.focus));
+  else if (state.level === "category") goHome();
+}
+
+function renderCrumb() {
+  const at = state.level;
+  const sep = '<span class="sep">›</span>';
+  const home = at === "home"
+    ? '<span class="here">GPL Home Page</span>'
+    : '<button data-action="home">GPL Home Page</button>';
+
+  if (at === "home") {
+    $("#crumb").innerHTML = home;
+    return;
+  }
+  if (at === "category") {
+    $("#crumb").innerHTML = home + sep + '<span class="here">' + categoryById(state.focus).name + '</span>';
+    return;
+  }
+  if (at === "family") {
+    const fam = familyById(state.focus);
+    const catId = categoryOfFamily(fam.id);
+    $("#crumb").innerHTML = home + sep +
+      '<button data-action="go-cat" data-id="' + catId + '">' + categoryById(catId).name + '</button>' + sep +
+      '<span class="here">' + fam.name + '</span>';
+    return;
+  }
+  const p = product();
+  const catName = categoryById(p.category).name;
+  const famName = familyById(p.family).name;
+  $("#crumb").innerHTML = home + sep +
+    '<button data-action="go-cat" data-id="' + p.category + '">' + catName + '</button>' + sep +
+    (famName === p.name
+      ? ""
+      : '<button data-action="go-fam" data-id="' + p.family + '">' + famName + '</button>' + sep) +
     '<span class="here">' + p.name + '</span>';
+}
+
+function levelTitle() {
+  if (state.level === "home") return "全部产品目录";
+  if (state.level === "category") return categoryById(state.focus).name;
+  return familyById(state.focus).name;
+}
+function levelSubtitle() {
+  if (state.level === "home") return "选择分类 → 家族 → 机型，进入图形化零件定位";
+  if (state.level === "category") {
+    const c = categoryById(state.focus);
+    const prods = c.families.flatMap(f => f.products);
+    return c.families.length + " 个家族 · " + prods.length + " 个机型 · " + partCountOf(prods) + " 个零件";
+  }
+  const f = familyById(state.focus);
+  return f.products.length + " 个机型 · " + partCountOf(f.products) + " 个零件";
+}
+
+function ovCard(action, id, title, desc, metas, cta) {
+  return '<button class="ov-card" data-action="' + action + '" data-id="' + id + '">' +
+    '<h3>' + esc(title) + '</h3><p>' + esc(desc) + '</p>' +
+    '<div class="ov-meta">' + metas.map(m => '<span><b>' + m[0] + '</b> ' + m[1] + '</span>').join("") + '</div>' +
+    '<span class="ov-cta">' + cta + '</span></button>';
+}
+
+function renderOverview() {
+  let head = "";
+  let cards = "";
+  if (state.level === "home") {
+    head = "分类 · " + CATEGORIES.length;
+    cards = CATEGORIES.map(c => {
+      const prodIds = c.families.flatMap(f => f.products);
+      return ovCard("go-cat", c.id, c.name, c.en,
+        [[c.families.length, "家族"], [prodIds.length, "机型"], [partCountOf(prodIds), "零件"]], "查看家族 →");
+    }).join("");
+  } else if (state.level === "category") {
+    const c = categoryById(state.focus);
+    head = c.name + " · 家族";
+    cards = c.families.map(f => {
+      const prodIds = f.products;
+      return ovCard("go-fam", f.id, f.name, prodIds.map(id => PRODUCTS[id].treeName).join(" · "),
+        [[prodIds.length, "机型"], [partCountOf(prodIds), "零件"]], "查看机型 →");
+    }).join("");
+  } else {
+    const f = familyById(state.focus);
+    head = f.name + " · 机型";
+    cards = f.products.map(id => {
+      const p = PRODUCTS[id];
+      const parts = partCountOf([id]);
+      return ovCard("prod", id, p.short, p.summary,
+        [[p.assemblies.length, "装配件"], [parts, "零件"], [p.views.length, "视图"]], "打开图形定位 →");
+    }).join("");
+  }
+  $("#overview").innerHTML = '<div class="ov-head">' + esc(head) + '</div><div class="ov-grid">' + cards + '</div>';
+}
+
+function hierRow(action, id, name, meta) {
+  return '<button class="hier-row" data-action="' + action + '" data-id="' + id + '">' +
+    '<span class="hn">' + esc(name) + '</span><span class="hc">' + esc(meta) + ' →</span></button>';
+}
+
+function renderHierarchyDetail() {
+  const head = $("#detailHead");
+  const body = $("#detail");
+  head.innerHTML = '层级概览<span class="pane-meta">Hierarchy</span>';
+  $("#detailFoot").innerHTML = 'Primary Window<b>目录结构</b>';
+
+  let brief = "";
+  let rows = "";
+  if (state.level === "home") {
+    const all = Object.keys(PRODUCTS);
+    brief = '<p>' + all.length + ' 个机型、' + partCountOf(all) + ' 个可定位零件，按分类与家族组织。</p>' +
+      '<div class="kpis"><div class="kpi"><b>' + CATEGORIES.length + '</b>分类</div>' +
+      '<div class="kpi"><b>' + CATEGORIES.reduce((n, c) => n + c.families.length, 0) + '</b>家族</div>' +
+      '<div class="kpi"><b>' + all.length + '</b>机型</div></div>';
+    rows = CATEGORIES.map(c => {
+      const prods = c.families.flatMap(f => f.products);
+      return hierRow("go-cat", c.id, c.name, c.families.length + " 个家族 · " + prods.length + " 机型");
+    }).join("");
+  } else if (state.level === "category") {
+    const c = categoryById(state.focus);
+    const prods = c.families.flatMap(f => f.products);
+    brief = '<p>' + c.name + ' 下共 ' + c.families.length + ' 个家族、' + prods.length + ' 个机型。</p>';
+    rows = c.families.map(f => hierRow("go-fam", f.id, f.name, f.products.length + " 个机型")).join("");
+  } else {
+    const f = familyById(state.focus);
+    brief = '<p>' + f.name + ' 下共 ' + f.products.length + ' 个机型，选择后进入图形化定位。</p>';
+    rows = f.products.map(id => hierRow("prod", id, PRODUCTS[id].name, PRODUCTS[id].assemblies.length + " 个装配件")).join("");
+  }
+
+  body.innerHTML = '<div class="prod-brief">' + brief + '</div>' + rows;
+  $("#upBtn").disabled = state.level === "home";
 }
 
 function renderStage() {
   const p = product();
+  const overviewMode = state.level !== "product";
+
+  $("#canvasWrap").style.display = overviewMode ? "none" : "";
+  $("#stageFoot").style.display = overviewMode ? "none" : "";
+  $("#overview").hidden = !overviewMode;
+  $("#viewTabs").style.display = overviewMode ? "none" : "";
+  $("#zoom").style.display = overviewMode ? "none" : "";
+  $("#upBtn").disabled = state.level === "home";
+
+  if (overviewMode) {
+    $("#stageTitle").textContent = levelTitle();
+    $("#stageSub").textContent = levelSubtitle();
+    renderOverview();
+    return;
+  }
+
   $("#stageTitle").textContent = p.name;
   $("#stageSub").textContent = p.summary;
 
@@ -1235,6 +1503,10 @@ function applyZoom() {
 }
 
 function renderDetail() {
+  if (state.level !== "product") {
+    renderHierarchyDetail();
+    return;
+  }
   const p = product();
   const head = $("#detailHead");
   const body = $("#detail");
@@ -1358,6 +1630,8 @@ function renderAll() {
 function selectProduct(id) {
   if (!PRODUCTS[id]) return;
   state.productId = id;
+  state.level = "product";
+  state.focus = id;
   state.viewId = PRODUCTS[id].views[0].id;
   state.assemblyId = null;
   state.partNo = null;
@@ -1421,6 +1695,8 @@ function toast(msg) {
 
 function resetDemo() {
   state.productId = "acquity-h-class-qsm";
+  state.level = "product";
+  state.focus = "acquity-h-class-qsm";
   state.viewId = "interior";
   state.assemblyId = null;
   state.partNo = null;
@@ -1489,6 +1765,7 @@ function runFlow(key) {
 /* design notes */
 const NOTES = [
   ["层级入口", "分类 → 家族 → 机型三级树覆盖 4 个分类、8 个家族、10 个机型；当前机型高亮，并同步顶部面包屑（GPL Home Page 为根）。"],
+  ["逐级返回", "「返回上一级」按 零件详情 → 装配件 → 机型 → 家族 → 分类 → 首页 逐级回退；面包屑各段可直接跳转，首页时按钮禁用。"],
   ["图形化定位", "进入任意机型即渲染带编号热点的仪器示意图，默认 Interior，无需二次点击即可开始定位。"],
   ["示意图生成", "主力机型使用手工绘制的分解示意图；其余机型由装配件热点坐标生成模块区块，编号位置与右侧列表严格一一对应。"],
   ["视图切换", "Interior / Exterior / Rear 三个视图各自持有热点集合；编号按装配件在产品内的固定顺序，切换视图不重排。"],
@@ -1520,9 +1797,10 @@ document.addEventListener("click", e => {
       break;
     }
     case "prod": selectProduct(el.dataset.id); break;
-    case "home":
-    case "cat-jump":
-    case "fam-jump": toast("原型仅演示机型层级：已在层级的第三级。"); break;
+    case "up": goUp(); break;
+    case "home": goHome(); break;
+    case "go-cat": goCategory(el.dataset.id); break;
+    case "go-fam": goFamily(el.dataset.id); break;
     case "view": setView(el.dataset.id); break;
     case "asm": selectAssembly(el.dataset.id); break;
     case "locate": locateAssembly(el.dataset.id); break;
