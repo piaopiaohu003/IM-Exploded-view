@@ -758,7 +758,7 @@
     <div class="pane-h">产品层级<span class="pane-meta">Product Hierarchy</span></div>
     <div class="tree-filter"><input id="treeQuery" type="search" placeholder="筛选分类 / 家族 / 机型" /></div>
     <div class="pane-body"><div class="tree" id="tree"></div></div>
-    <div class="tree-foot">原型覆盖 2 个分类 · 3 个机型；层级节点、装配件与料号均为演示数据。</div>
+    <div class="tree-foot">覆盖 4 个分类 · 8 个家族 · 10 个机型；料号取自公开目录，推断项以「假设」标注。</div>
   </aside>
 
   <section class="pane stage">
@@ -811,242 +811,11 @@
 
 <script>
 /* ===================================================================== data */
-const PARTS = {
-  "700002595": { name: "Plunger Housing Assembly", cat: "泵头与柱塞", price: 1240, av: "in",
-    desc: "容纳蓝宝石柱塞与高压密封的泵头壳体总成，是 QSM 流量精度的核心机械部件。", specs: [["材质", "PEEK / 不锈钢"], ["通道数", "2"]] },
-  "700002600": { name: "Sapphire Plunger", cat: "泵头与柱塞", price: 480, av: "in",
-    desc: "蓝宝石柱塞，配合高压密封实现无脉动溶剂输送。", specs: [["直径", "3.0 mm"], ["包装", "1 支"]] },
-  "700002599": { name: "High-Pressure Seal", cat: "密封件", price: 96, av: "in",
-    desc: "柱塞高压密封，建议与柱塞同期更换以避免微漏。", specs: [["耐压", "18,000 psi"], ["包装", "2/pk"]] },
-  "700002601": { name: "Support Plate", cat: "泵头与柱塞", price: 210, av: "in",
-    desc: "柱塞支撑板，用于保持柱塞同轴度。", specs: [["材质", "不锈钢"], ["包装", "1 件"]] },
-  "WAT076152": { name: "Seal Insertion Tool", cat: "工具", price: 145, av: "in",
-    desc: "高压密封压装工具，避免安装时损伤密封唇口。", specs: [["适用", "ACQUITY 泵头"], ["包装", "1 套"]] },
-  "700005164": { name: "Inlet Check Valve Cartridge", cat: "单向阀", price: 320, av: "in",
-    desc: "入口单向阀芯，防止高压回流。", specs: [["开启压力", "≈ 2 psi"], ["包装", "1 件"]] },
-  "700003755": { name: "Outlet Check Valve Cartridge", cat: "单向阀", price: 320, av: "in",
-    desc: "出口单向阀芯，与入口阀成对维护。", specs: [["开启压力", "≈ 2 psi"], ["包装", "1 件"]] },
-  "700002597": { name: "Seal Wash Housing", cat: "密封件", price: 410, av: "in",
-    desc: "柱塞后侧密封清洗腔体，冲洗缓冲盐结晶。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
-  "700002598": { name: "Seal Wash Seal Kit", cat: "密封件", price: 128, av: "in",
-    desc: "密封清洗腔密封件套件。", specs: [["包装", "4/pk"], ["材质", "PTFE"]] },
-  "700006048": { name: "Seal Wash Tubing Assembly", cat: "管路与接头", price: 76, av: "in",
-    desc: "密封清洗进出液管路总成。", specs: [["长度", "1.2 m"], ["包装", "1 套"]] },
-  "700005119": { name: "Static Mixer", cat: "混合器", price: 690, av: "in",
-    desc: "高压静态混合器，完成四元梯度的延迟体积匹配。", specs: [["容积", "≈ 70 µL"], ["耐压", "18,000 psi"]] },
-  "430002387": { name: "GPV-to-Mixer Tube, 1", cat: "管路与接头", price: 58, av: "in",
-    desc: "GPV 至混合器的 1 号管路，按颜色标记识别。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
-  "430002388": { name: "GPV-to-Mixer Tube, 2", cat: "管路与接头", price: 58, av: "in",
-    desc: "GPV 至混合器的 2 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
-  "430002390": { name: "GPV-to-Mixer Tube, 3", cat: "管路与接头", price: 58, av: "in",
-    desc: "GPV 至混合器的 3 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
-  "430002400": { name: "GPV-to-Mixer Tube, 4", cat: "管路与接头", price: 58, av: "in",
-    desc: "GPV 至混合器的 4 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
-  "700005165": { name: "i2V Injector Valve Cartridge", cat: "阀", price: 1480, av: "mto",
-    desc: "i2V 进样阀芯，集成进样与旁路切换。", specs: [["耐压", "18,000 psi"], ["切换时间", "< 100 ms"]] },
-  "700002660": { name: "Vent Valve Assembly", cat: "阀", price: 540, av: "in",
-    desc: "排气阀总成，用于流路排气与泄压。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
-  "430002316": { name: "i2V Tubing Kit", cat: "管路与接头", price: 190, av: "in",
-    desc: "i2V 阀周边管路套件。", specs: [["包装", "1 套"], ["材质", "PEEK"]] },
-  "700005173": { name: "GPV Cartridge", cat: "阀", price: 620, av: "in",
-    desc: "梯度比例阀芯，四通道独立计量。", specs: [["通道", "4"], ["包装", "1 件"]] },
-  "700005167": { name: "GPV Filter", cat: "过滤器", price: 44, av: "in",
-    desc: "溶剂入口过滤芯，防止颗粒进入 GPV。", specs: [["孔径", "10 µm"], ["包装", "1 件"]] },
-  "430002208": { name: "Degasser-to-GPV Line", cat: "管路与接头", price: 92, av: "in",
-    desc: "脱气机至 GPV 的溶剂管路。", specs: [["长度", "0.9 m"], ["包装", "1 根"]] },
-  "700003102": { name: "Solvent Line Marker Kit", cat: "工具", price: 38, av: "in",
-    desc: "溶剂管路标识套件，避免维护后接错通道。", specs: [["包装", "1 套"], ["颜色", "4 色"]] },
-  "700009953": { name: "Degasser Vacuum Chamber", cat: "脱气模块", price: 780, av: "mto", assumed: true,
-    desc: "在线真空脱气腔体。料号为演示占位值。", specs: [["通道", "4"], ["真空度", "≈ 0.8 bar"]] },
-  "430002389": { name: "Degasser Tube, 3", cat: "管路与接头", price: 58, av: "in",
-    desc: "脱气机 3 号通道管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
-  "401000694": { name: "Door Air Filter", cat: "过滤", price: 52, av: "in",
-    desc: "门板进风滤网，建议每 6 个月检查。", specs: [["包装", "2/pk"], ["类型", "可清洗"]] },
-  "430002317": { name: "Vent Valve Tubing", cat: "管路与接头", price: 68, av: "in",
-    desc: "排气阀至废液口的管路。", specs: [["长度", "0.8 m"], ["包装", "1 根"]] },
-  "430002319": { name: "Transducer Tubing", cat: "管路与接头", price: 76, av: "in",
-    desc: "压力传感器连接管路。", specs: [["长度", "0.6 m"], ["包装", "1 根"]] },
-  "430002357": { name: "Waste Line Assembly", cat: "管路与接头", price: 210, av: "in",
-    desc: "废液管路总成，含防虹吸接头。", specs: [["长度", "2.0 m"], ["包装", "1 套"]] },
-  "700009951": { name: "Label Kit, QSM", cat: "文档与标签", price: 24, av: "in", assumed: true,
-    desc: "整机标识与警示标签套件。料号为演示占位值。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] },
+const PARTS = {"201000281":{"name":"Lamp, High Brightness (PM Kit)","cat":"Detector lamps","price":1540,"av":"in","assumed":false,"desc":"High-brightness deuterium lamp performance-maintenance kit for the 2998 PDA and 2489 UV/Vis detectors.","specs":[["Lamp type","Deuterium"],["Wavelength range","190–800 nm"]]},"205000399":{"name":"Analytical Flow Cell, 10 mm, 8.4 µL","cat":"Flow cells","price":3180,"av":"in","assumed":false,"desc":"Analytical taper-slit flow cell for the 2998 photodiode array detector.","specs":[["Path length","10 mm"],["Cell volume","8.4 µL"]]},"205001758":{"name":"ACQUITY APH, SS, 18.5 cm","cat":"Column hardware","price":460,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"205001774":{"name":"ACQUITY APH, SS, 12.5 cm","cat":"Column hardware","price":420,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Length","12.5 cm"],["Material","Stainless steel"]]},"205001819":{"name":"Tubing Kit, CM-A, 2 Column","cat":"Tubing & fittings","price":320,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"205001821":{"name":"Tubing Kit, CM-A, 4 Column","cat":"Tubing & fittings","price":380,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"205001822":{"name":"Tubing Kit, CM-A, 6 Column","cat":"Tubing & fittings","price":440,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"401000694":{"name":"Air Filter, Side Panel","cat":"Filters","price":58,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"405008854":{"name":"Guide, Sample Needle","cat":"Sample handling","price":185,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"405011492":{"name":"Seat, Vespel with Anti-rot","cat":"Sample handling","price":240,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Material","Vespel"]]},"430001113":{"name":"Tube Assembly, Degasser Port B2 to SSV B","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430001114":{"name":"Tube Assembly, Degasser Port B1 to SSV B","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430001115":{"name":"Tube Assembly, Degasser Port A1 to SSV A","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430001116":{"name":"Tube Assembly, Degasser Port A2 to SSV A","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430001207":{"name":"Tube Assembly, Vent Valve P5 to Tee/Filter","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430001208":{"name":"Tube Assembly, Vent Valve P2 to Tee/Filter","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002208":{"name":"Tube Assembly, Degasser to GPV","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002316":{"name":"Tube Assembly, Transducer to Vent Valve","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002317":{"name":"Tube Assembly, Vent Valve P4 to Waste","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002319":{"name":"Tube Assembly, Vent Valve P2 to Outlet Filter","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002345":{"name":"Tube Assembly, Out, Wash Pump","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002346":{"name":"Tube Assembly, Feed, Injection Port","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002347":{"name":"Tube Assembly, Feed, Syringe","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002348":{"name":"Tube Assembly, Feed, Transducer","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002349":{"name":"Tube Assembly, Feed, Injection Valve","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002357":{"name":"Tube Assembly, Transducer to Check Valve","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002360":{"name":"Tube Assembly, Waste, EXT., Injection Valve","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002362":{"name":"Tube Assembly, Waste, Injection Valve","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002387":{"name":"Tube Assembly, GPV-C to Mixer Manifold","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002388":{"name":"Tube Assembly, GPV-D to Mixer Manifold","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002389":{"name":"Tube Assembly, GPV-A to Mixer Manifold","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002390":{"name":"Tube Assembly, GPV-B to Mixer Manifold","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002400":{"name":"Tube Assembly, Mixer Manifold to i2V","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002462":{"name":"Tube Assembly, Sample Manager Purge","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002800":{"name":"Tube Assembly, Solvent Inlet, BSM-CR","cat":"Tubing & fittings","price":95,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"430002939":{"name":"Sample Loop, 10 µL","cat":"Sample handling","price":185,"av":"in","assumed":true,"desc":"Sample loop for the flow-through-needle sample manager. Part number is a demonstration placeholder.","specs":[]},"700000175":{"name":"Needle Pad","cat":"Sample handling","price":34,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700000254":{"name":"PerformancePLUS Sapphire Check Valve Cartridge, 2/pk","cat":"Valves & cartridges","price":390,"av":"in","assumed":false,"desc":"PerformancePLUS sapphire check-valve cartridge for HPLC pumps. Sold as a pack of two.","specs":[["Type","Sapphire cartridge"],["Pack size","2/pk"]]},"700000341":{"name":"ESI Stainless Steel Capillary","cat":"Sample handling","price":310,"av":"in","assumed":false,"desc":"Stainless-steel electrospray capillary for the ESI probe.","specs":[["Material","Stainless steel"],["Ionization","ESI"]]},"700000564":{"name":"Syringe, 100 µL","cat":"Sample handling","price":310,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700001318":{"name":"Wash Seal, 5/pk","cat":"Seals & plungers","price":190,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","5/pk"]]},"700001710":{"name":"Tubing, Insulated, to Column","cat":"Tubing & fittings","price":140,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002332":{"name":"Alliance System Check Valve","cat":"Valves & cartridges","price":280,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002360":{"name":"2-Way Solenoid Valve","cat":"Valves & cartridges","price":410,"av":"in","assumed":false,"desc":"Two-way solenoid valve used in the 2414 solvent-delivery path.","specs":[]},"700002361":{"name":"Pressure Relief Valve","cat":"Valves & cartridges","price":520,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002362":{"name":"3-Way Recycle Valve","cat":"Valves & cartridges","price":610,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002399":{"name":"PerformancePlus Ceramic Check Valve, 2/pk","cat":"Valves & cartridges","price":310,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002570":{"name":"Syringe, 100 µL, HP","cat":"Sample handling","price":360,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Volume","100 µL"],["Type","High pressure"]]},"700002595":{"name":"Pump Head","cat":"Pump heads & components","price":1980,"av":"in","assumed":false,"desc":"Stainless-steel pump head for the ACQUITY QSM. Supplied as a complete head for service replacement.","specs":[["Material","316 stainless steel"],["Maximum pressure","18,000 psi"]]},"700002597":{"name":"Seal Wash Housing","cat":"Pump heads & components","price":460,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002598":{"name":"Seal Wash Housing Seal, 2/pk","cat":"Seals & plungers","price":96,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002599":{"name":"Head Plunger Seal, 2/pk","cat":"Seals & plungers","price":145,"av":"in","assumed":false,"desc":"High-pressure plunger seal for the QSM pump head. Sold as a pack of two.","specs":[["Material","PTFE composite"],["Pack size","2/pk"]]},"700002600":{"name":"Plunger Assembly, 2/pk","cat":"Seals & plungers","price":145,"av":"in","assumed":false,"desc":"Sapphire plunger assembly used with the QSM and BSM pump heads. Sold as a pack of two.","specs":[["Material","Sapphire"],["Pack size","2/pk"]]},"700002601":{"name":"Head Support Plate","cat":"Pump heads & components","price":395,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002660":{"name":"Vent Valve Cartridge Assembly","cat":"Valves & cartridges","price":460,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002791":{"name":"Pre-assembled Seal Pack","cat":"Seals & plungers","price":520,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002886":{"name":"Port Seal, Needle Wash","cat":"Sample handling","price":210,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700002912":{"name":"Primary Inlet Check Valve Filter Kit, 2/pk","cat":"Filters","price":180,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","2/pk"]]},"700002913":{"name":"Filter Cartridge, SS Frit","cat":"Filters","price":76,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700003102":{"name":"Marker Set, Tubing, ACQUITY, 2/pk","cat":"Tubing & fittings","price":42,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700003616":{"name":"Filter, Solvent Bottle, SS, 7/pk","cat":"Filters","price":310,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","7/pk"]]},"700003755":{"name":"Kit, Check Valve, Dual Ball and Seat, 2/pk","cat":"Valves & cartridges","price":520,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Type","Dual ball and seat"],["Pack size","2/pk"]]},"700005119":{"name":"Mixer Assembly, 100 µL, QSM","cat":"Pump heads & components","price":640,"av":"in","assumed":false,"desc":"Static mixer assembly for the QSM mixer manifold.","specs":[["Volume","100 µL"],["Instrument","ACQUITY QSM"]]},"700005164":{"name":"Check Valve, Double Ball and Seat","cat":"Valves & cartridges","price":420,"av":"in","assumed":false,"desc":"Single check-valve cartridge with a double ball-and-seat design for the QSM solvent path.","specs":[["Type","Double ball and seat"],["Pack size","1/pk"]]},"700005165":{"name":"i2V Valve Cartridge","cat":"Valves & cartridges","price":580,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Type","Integrated injector valve cartridge"]]},"700005167":{"name":"Filter, Air, Door","cat":"Filters","price":64,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700005173":{"name":"Filter for GPV, 4/pk","cat":"Filters","price":88,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","4/pk"]]},"700005234":{"name":"Seat Port Assembly, 0.004 I.D.","cat":"Sample handling","price":310,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Inside diameter","0.004 in"]]},"700005236":{"name":"Inject Valve Cartridge","cat":"Valves & cartridges","price":890,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Type","Sample manager injection valve cartridge"]]},"700005350":{"name":"Sample Cone, 0.8 mm","cat":"Sample handling","price":460,"av":"in","assumed":false,"desc":"Sample cone for the SQ Detector 2 atmospheric-pressure ion source.","specs":[["Orifice","0.8 mm"],["Material","Nickel"]]},"700005438":{"name":"9-port Valve Cartridge Assembly","cat":"Valves & cartridges","price":1120,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Ports","9"]]},"700006048":{"name":"Seal, Wash, 0.0787 I.D.","cat":"Seals & plungers","price":145,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Inside diameter","0.0787 in"],["Pack size","2/pk"]]},"700006052":{"name":"Vent Valve Cartridge, Dogleg, 18 Kpsi, Dome","cat":"Valves & cartridges","price":390,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700009135":{"name":"HP Seal, Dual Spring, 2/pk","cat":"Seals & plungers","price":210,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Type","Dual spring high-pressure seal"],["Pack size","2/pk"]]},"700009190":{"name":"Pump Head, 316 SS, DLC Face Seal","cat":"Pump heads & components","price":1980,"av":"in","assumed":false,"desc":"Stainless-steel pump head with a DLC-coated face seal for the binary solvent manager.","specs":[["Material","316 stainless steel"],["Maximum pressure","18,000 psi"]]},"700009194":{"name":"Seal Wash Housing, 0.045, SST, 2PT","cat":"Pump heads & components","price":470,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"700009330":{"name":"High Brightness Deuterium Lamp for PDA","cat":"Detector lamps","price":1280,"av":"in","assumed":false,"desc":"Replacement high-brightness deuterium lamp without the performance-maintenance kit packaging.","specs":[["Lamp type","Deuterium"],["Wavelength range","190–800 nm"]]},"700009901":{"name":"Grating and Mirror Assembly","cat":"Optics & shutters","price":2240,"av":"mto","assumed":true,"desc":"Spectrograph grating and mirror assembly. Part number and availability are demonstration placeholders.","specs":[]},"700009902":{"name":"Shutter Assembly","cat":"Optics & shutters","price":480,"av":"in","assumed":true,"desc":"Optical shutter assembly. Part number is a demonstration placeholder.","specs":[]},"700009903":{"name":"Cable Assembly, Analog Out","cat":"Cables & accessories","price":190,"av":"in","assumed":true,"desc":"Analog output cable assembly. Part number is a demonstration placeholder.","specs":[]},"700009904":{"name":"Drain Cup","cat":"Cables & accessories","price":56,"av":"in","assumed":true,"desc":"Detector drain cup and tubing kit. Part number is a demonstration placeholder.","specs":[]},"700009905":{"name":"Label Kit, 2998","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009911":{"name":"Optics Assembly, 2489","cat":"Optics & shutters","price":1980,"av":"mto","assumed":true,"desc":"Detector optics assembly. Part number and availability are demonstration placeholders.","specs":[]},"700009912":{"name":"Cable Assembly, 2489","cat":"Cables & accessories","price":190,"av":"in","assumed":true,"desc":"Detector cable assembly. Part number is a demonstration placeholder.","specs":[]},"700009913":{"name":"Drain Cup, 2489","cat":"Cables & accessories","price":56,"av":"in","assumed":true,"desc":"Detector drain cup and tubing kit. Part number is a demonstration placeholder.","specs":[]},"700009914":{"name":"Label Kit, 2489","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009921":{"name":"RI Flow Cell","cat":"Flow cells","price":3180,"av":"mto","assumed":true,"desc":"Refractive-index flow cell. Part number and availability are demonstration placeholders.","specs":[]},"700009922":{"name":"Lamp, RI Detector","cat":"Detector lamps","price":860,"av":"in","assumed":true,"desc":"Light source for the 2414 refractive-index detector. Demonstration placeholder.","specs":[]},"700009923":{"name":"Optics Assembly, 2414","cat":"Optics & shutters","price":1740,"av":"mto","assumed":true,"desc":"Refractive-index optics assembly. Demonstration placeholder.","specs":[]},"700009924":{"name":"Drain Kit, 2414","cat":"Cables & accessories","price":72,"av":"in","assumed":true,"desc":"Drain cup and tubing kit. Part number is a demonstration placeholder.","specs":[]},"700009925":{"name":"Cable Assembly, 2414","cat":"Cables & accessories","price":190,"av":"in","assumed":true,"desc":"Detector cable assembly. Part number is a demonstration placeholder.","specs":[]},"700009926":{"name":"Label Kit, 2414","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009931":{"name":"Pump Head Assembly, 1525","cat":"Pump heads & components","price":1420,"av":"in","assumed":true,"desc":"Pump head assembly. Part number is a demonstration placeholder.","specs":[]},"700009932":{"name":"Purge Valve Assembly","cat":"Valves & cartridges","price":380,"av":"in","assumed":true,"desc":"Purge valve assembly. Part number is a demonstration placeholder.","specs":[]},"700009933":{"name":"Label Kit, 1525","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009941":{"name":"Source Enclosure","cat":"Pump heads & components","price":1860,"av":"mto","assumed":true,"desc":"Source enclosure assembly. Part number and availability are demonstration placeholders.","specs":[]},"700009942":{"name":"Source Heater","cat":"Pump heads & components","price":740,"av":"in","assumed":true,"desc":"Source heater assembly. Part number is a demonstration placeholder.","specs":[]},"700009943":{"name":"Roughing Pump","cat":"Pump heads & components","price":2980,"av":"mto","assumed":true,"desc":"Roughing pump for the SQ Detector 2 vacuum system. Demonstration placeholder.","specs":[]},"700009944":{"name":"Vacuum Interface","cat":"Pump heads & components","price":1640,"av":"mto","assumed":true,"desc":"Vacuum interface assembly. Part number and availability are demonstration placeholders.","specs":[]},"700009945":{"name":"Cable Assembly, SQ Detector 2","cat":"Cables & accessories","price":210,"av":"in","assumed":true,"desc":"Instrument cable assembly. Part number is a demonstration placeholder.","specs":[]},"700009946":{"name":"Ion Guide","cat":"Optics & shutters","price":980,"av":"in","assumed":true,"desc":"Ion guide assembly. Part number is a demonstration placeholder.","specs":[]},"700009951":{"name":"Label Kit, QSM","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009952":{"name":"Label Kit, SM-FTN","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009953":{"name":"Label Kit, CM-A","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009954":{"name":"Label Kit, BSM","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009955":{"name":"Label Kit, SQ Detector 2","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700009961":{"name":"Column Heater Assembly","cat":"Pump heads & components","price":980,"av":"mto","assumed":true,"desc":"Column heater assembly for the column manager. Part number and availability are demonstration placeholders.","specs":[]},"700009971":{"name":"Label Kit, Alliance 2695","cat":"Documentation","price":24,"av":"in","assumed":true,"desc":"Replacement instrument label kit. Part number is a demonstration placeholder.","specs":[]},"700011628":{"name":"Textured Needle Assembly, 15 µL, with Guide and Seat","cat":"Sample handling","price":720,"av":"in","assumed":false,"desc":"Textured sample needle assembly supplied with needle guide and seat for the flow-through-needle sample manager.","specs":[["Needle volume","15 µL"],["Type","Textured, flow-through needle"]]},"WAT076152":{"name":"O-ring, Teflon, Pump Head","cat":"Seals & plungers","price":38,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAS081140":{"name":"Analytical Flow Cell, 10 µL","cat":"Flow cells","price":2440,"av":"in","assumed":false,"desc":"Analytical flow cell for the 2489 UV/Vis detector.","specs":[["Cell volume","10 µL"],["Type","Analytical"]]},"WAT073109":{"name":"Syringe, 250 µL","cat":"Sample handling","price":340,"av":"in","assumed":false,"desc":"Replacement syringe for the Alliance separations module.","specs":[["Volume","250 µL"]]},"WAT077342":{"name":"Syringe, 2500 µL","cat":"Sample handling","price":420,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT045424":{"name":"High Pressure Electric Valve Rebuild Kit","cat":"Valves & cartridges","price":780,"av":"in","assumed":false,"desc":"Rebuild kit for the Alliance high-pressure electric injection valve.","specs":[]},"WAT045427":{"name":"HPMV Tool Kit","cat":"Valves & cartridges","price":260,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT270927":{"name":"GPV Spare Parts","cat":"Valves & cartridges","price":190,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT270945":{"name":"Needle Assembly, Alliance","cat":"Sample handling","price":460,"av":"in","assumed":true,"desc":"Sample needle assembly. Part number is a demonstration placeholder.","specs":[]},"WAT270946":{"name":"Carriage Assembly","cat":"Sample handling","price":1240,"av":"mto","assumed":true,"desc":"Sample carriage assembly. Part number and availability are demonstration placeholders.","specs":[]},"WAT270959":{"name":"Sapphire Plunger","cat":"Seals & plungers","price":290,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Material","Sapphire"]]},"WAT022934":{"name":"Plunger Seal","cat":"Seals & plungers","price":76,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","1/pk"]]},"WAT270938":{"name":"Plunger Seal, 2/pk","cat":"Seals & plungers","price":148,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT271066":{"name":"Plunger Seal, 2/pk, High Pressure","cat":"Seals & plungers","price":164,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT270941":{"name":"Check Valve Cartridge, 2/pk","cat":"Valves & cartridges","price":310,"av":"in","assumed":false,"desc":"Replacement check-valve cartridges for Alliance solvent pumps.","specs":[["Pack size","2/pk"]]},"WAT271019":{"name":"Seal Rebuild Kit","cat":"Seals & plungers","price":460,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT270939":{"name":"Face Seal, 4/pk","cat":"Seals & plungers","price":210,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT271017":{"name":"Wash Face Seal","cat":"Seals & plungers","price":86,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT270944":{"name":"Performance Maintenance Kit, Alliance","cat":"Seals & plungers","price":1890,"av":"in","assumed":false,"desc":"Performance-maintenance kit for the Alliance separations module, consolidating the consumables required for a routine service.","specs":[["Service interval","12 months (typical)"]]},"WAS207069":{"name":"Sapphire Plunger","cat":"Seals & plungers","price":240,"av":"in","assumed":false,"desc":"Sapphire plunger for 515/1515/1525 HPLC pumps.","specs":[]},"WAT026613":{"name":"Plunger Seal","cat":"Seals & plungers","price":68,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT025531":{"name":"Solvent Inlet Filter","cat":"Filters","price":46,"av":"in","assumed":false,"desc":"Stainless-steel solvent inlet filter (frit) for HPLC solvent lines.","specs":[]},"WAT035190":{"name":"Inline Filter","cat":"Filters","price":180,"av":"in","assumed":false,"desc":"Inline filter assembly supplied with one replaceable frit.","specs":[]},"WAT026805":{"name":"Stainless Steel Tubing","cat":"Tubing & fittings","price":64,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[]},"WAT025604":{"name":"Fittings, Compression Screw and Ferrule, 5/pk","cat":"Tubing & fittings","price":120,"av":"in","assumed":false,"desc":"Replacement component for routine service of the listed instrument. Confirm the part number against the current service procedure before ordering.","specs":[["Pack size","5/pk"]]}};
 
-  "700011628": { name: "Flow-Through Needle", cat: "进样针", price: 890, av: "in",
-    desc: "流通式进样针，样品直接经针内腔进入阀。", specs: [["针容积", "15 µL"], ["材质", "不锈钢"]] },
-  "405008854": { name: "Needle Guide", cat: "进样针", price: 260, av: "in",
-    desc: "进样针导向套，保证穿刺同轴度。", specs: [["包装", "1 件"], ["材质", "PEEK"]] },
-  "405011492": { name: "Vespel Seat", cat: "密封件", price: 84, av: "in",
-    desc: "针座密封，磨损后表现为进样峰面积漂移。", specs: [["包装", "2/pk"], ["材质", "Vespel"]] },
-  "700005234": { name: "Seat Port", cat: "阀", price: 420, av: "in",
-    desc: "针座接口，与 Vespel 密封配合。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
-  "700005236": { name: "Injection Valve Cartridge", cat: "阀", price: 1620, av: "mto",
-    desc: "高压进样阀芯，支持 FTN 进样。", specs: [["耐压", "18,000 psi"], ["端口", "6"]] },
-  "430002349": { name: "Valve Waste Tubing", cat: "管路与接头", price: 64, av: "in",
-    desc: "进样阀废液管路。", specs: [["长度", "0.7 m"], ["包装", "1 根"]] },
-  "700009961": { name: "Syringe Assembly, 100 µL", cat: "注射器", price: 720, av: "in", assumed: true,
-    desc: "计量注射器总成。料号为演示占位值。", specs: [["容积", "100 µL"], ["精度", "±1%"]] },
-  "430002351": { name: "Sample Loop, 15 µL", cat: "管路与接头", price: 180, av: "in",
-    desc: "定量环，决定进样体积上限。", specs: [["容积", "15 µL"], ["包装", "1 根"]] },
-  "700009962": { name: "Needle Wash Station", cat: "清洗站", price: 640, av: "mto", assumed: true,
-    desc: "针清洗站总成。料号为演示占位值。", specs: [["清洗液", "2 路"], ["包装", "1 套"]] },
-  "700009963": { name: "Sample Compartment Door", cat: "样品舱", price: 310, av: "in", assumed: true,
-    desc: "样品舱门总成。料号为演示占位值。", specs: [["包装", "1 件"], ["材质", "PC"]] },
-  "700009964": { name: "Vial Tray, 96-position", cat: "样品舱", price: 420, av: "in", assumed: true,
-    desc: "96 位样品盘。料号为演示占位值。", specs: [["容量", "96 × 2 mL"], ["包装", "1 件"]] },
-  "700009952": { name: "Label Kit, SM-FTN", cat: "文档与标签", price: 24, av: "in", assumed: true,
-    desc: "整机标识标签套件。料号为演示占位值。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] },
+const PRODUCTS = {"acquity-h-class-qsm":{"id":"acquity-h-class-qsm","name":"ACQUITY UPLC H-Class Plus Quaternary Solvent Manager","short":"Quaternary Solvent Manager (QSM)","treeName":"Quaternary Solvent Manager (QSM)","family":"acquity-h-class","familyName":"ACQUITY UPLC H-Class Plus System","category":"systems","categoryName":"Chromatography Systems","summary":"Quaternary pump module with integrated solvent selection, degassing, mixing, and injection-valve fluidics.","views":[{"id":"interior","label":"Interior","caption":"Front view — door open, fluidics exposed."},{"id":"exterior","label":"Exterior","caption":"Front view — door closed."},{"id":"rear","label":"Rear","caption":"Rear view — tubing and connections."}],"assemblies":[{"id":"pump-head","name":"Pump Head & Plungers","desc":"Primary pump head, sapphire plungers, high-pressure seals, and support plate.","view":"interior","parts":["700002595","700002600","700002599","700002601","WAT076152"]},{"id":"check-valves","name":"Check Valves","desc":"Inlet and outlet check-valve cartridges that control solvent flow into the pump head.","view":"interior","parts":["700005164","700003755"]},{"id":"seal-wash","name":"Seal Wash Housing","desc":"Seal-wash housing and seals that flush the back of the plungers.","view":"interior","parts":["700002597","700002598","700006048","700002601"]},{"id":"mixer","name":"Mixer Manifold","desc":"Static mixer and the four GPV-to-mixer tube assemblies.","view":"interior","parts":["700005119","430002387","430002388","430002390","430002400"]},{"id":"i2v","name":"i2V Valve","desc":"Integrated injector valve cartridge and vent-valve assembly.","view":"interior","parts":["700005165","700002660","430002316"]},{"id":"gpv","name":"GPV & Filters","desc":"Gradient-proportioning valve filters and the degasser-to-GPV line.","view":"interior","parts":["700005173","700005167","430002208","700003102"]},{"id":"degasser","name":"Degasser & Tubing","desc":"Vacuum degasser connections and solvent line identification markers.","view":"interior","parts":["430002208","430002387","430002389","700003102"]},{"id":"air-filter","name":"Air Filter & Side Panel","desc":"Door air filter and side-panel air filter.","view":"exterior","parts":["700005167","401000694"]},{"id":"tubing","name":"Rear Tubing & Waste Lines","desc":"Vent-valve and transducer tubing routed to the rear of the module.","view":"rear","parts":["430002317","430002319","430002357"]},{"id":"label","name":"Labels & Documentation","desc":"Replacement instrument labels.","view":"exterior","parts":["700009951"]}],"spots":{"interior":[["pump-head",40,61],["check-valves",38,75],["seal-wash",49,61],["mixer",58,48],["i2v",69,65],["gpv",66,31],["degasser",30,50]],"exterior":[["air-filter",73,44],["label",39,73]],"rear":[["tubing",50,50]]}},"acquity-h-class-sm":{"id":"acquity-h-class-sm","name":"ACQUITY UPLC H-Class Plus Sample Manager — FTN","short":"Sample Manager (SM-FTN)","treeName":"Sample Manager (SM-FTN)","family":"acquity-h-class","familyName":"ACQUITY UPLC H-Class Plus System","category":"systems","categoryName":"Chromatography Systems","summary":"Flow-through-needle sample manager with injection valve, syringe, needle wash, and sample compartment.","views":[{"id":"interior","label":"Interior","caption":"Front view — door open, sample compartment and fluidics visible."},{"id":"exterior","label":"Exterior","caption":"Front view — door closed."}],"assemblies":[{"id":"needle-seat","name":"Needle & Seat","desc":"Textured flow-through needle, needle guide, Vespel seat, and seat port.","view":"interior","parts":["700011628","405008854","405011492","700005234"]},{"id":"inject-valve","name":"Injection Valve","desc":"High-pressure injection valve cartridge and waste tubing.","view":"interior","parts":["700005236","430002349","430002362"]},{"id":"syringe-loop","name":"Syringe & Sample Loop","desc":"High-pressure syringe, sample loop, and syringe feed tubing.","view":"interior","parts":["700002570","430002939","430002347","430002462"]},{"id":"wash-station","name":"Needle Wash Station","desc":"Wash pump outlet, needle-wash port seal, and injection-port feed.","view":"interior","parts":["430002345","700002886","430002346"]},{"id":"sample-compartment","name":"Sample Compartment","desc":"Sample compartment air filter, transducer feed, and valve waste line.","view":"interior","parts":["401000694","430002348","430002360"]},{"id":"tubing","name":"Tubing Set","desc":"Sample-manager tubing for wash, purge, and waste paths.","view":"interior","parts":["430002345","430002346","430002347","430002362"]},{"id":"air-filter","name":"Air Filter & Side Panel","desc":"Side-panel air filter.","view":"exterior","parts":["401000694"]},{"id":"label","name":"Labels & Documentation","desc":"Replacement instrument labels.","view":"exterior","parts":["700009952"]}],"spots":{"interior":[["needle-seat",35,34],["inject-valve",60,43],["syringe-loop",70,50],["wash-station",50,65],["sample-compartment",34,69],["tubing",68,76]],"exterior":[["air-filter",73,38],["label",39,73]]}},"acquity-h-class-cm":{"id":"acquity-h-class-cm","name":"ACQUITY UPLC H-Class Plus Column Manager — CM-A","short":"Column Manager (CM-A)","treeName":"Column Manager (CM-A)","family":"acquity-h-class","familyName":"ACQUITY UPLC H-Class Plus System","category":"systems","categoryName":"Chromatography Systems","summary":"Column manager with active pre-heater, multi-port valve, column heater, and configurable tubing kits.","views":[{"id":"interior","label":"Interior","caption":"Front view — column compartment open."},{"id":"exterior","label":"Exterior","caption":"Front view — door closed."}],"assemblies":[{"id":"valve","name":"9-port Valve","desc":"Column-selection valve cartridge.","view":"interior","parts":["700005438"]},{"id":"aph","name":"Active Pre-heater (APH)","desc":"Stainless-steel active pre-heater in 12.5 cm and 18.5 cm lengths.","view":"interior","parts":["205001774","205001758"]},{"id":"tubing","name":"Tubing Kits","desc":"Column-manager tubing kits for 2, 4, or 6 columns.","view":"interior","parts":["205001819","205001821","205001822"]},{"id":"heater","name":"Column Heater","desc":"Column-heater assembly for temperature control.","view":"interior","parts":["700009961"]},{"id":"compartment","name":"Column Compartment","desc":"Column compartment hardware and access panels.","view":"interior","parts":["205001774","205001758"]},{"id":"label","name":"Labels & Documentation","desc":"Replacement instrument labels.","view":"exterior","parts":["700009953"]}],"spots":{"interior":[["valve",62,46],["aph",31,62],["tubing",55,76],["heater",42,34],["compartment",76,66]],"exterior":[["label",58,56]]}},"acquity-i-class-bsm":{"id":"acquity-i-class-bsm","name":"ACQUITY UPLC I-Class Plus Binary Solvent Manager","short":"Binary Solvent Manager (BSM)","treeName":"Binary Solvent Manager (BSM)","family":"acquity-i-class","familyName":"ACQUITY UPLC I-Class Plus System","category":"systems","categoryName":"Chromatography Systems","summary":"Binary high-pressure pump module with degassing, seal wash, vent valve, and solvent filters.","views":[{"id":"interior","label":"Interior","caption":"Front view — door open, pump and fluidics exposed."},{"id":"exterior","label":"Exterior","caption":"Front view — door closed."}],"assemblies":[{"id":"pump-head","name":"Pump Head & Plungers","desc":"Pump head, plungers, high-pressure seals, and support plate.","view":"interior","parts":["700009190","700002600","700009135","700002601"]},{"id":"check-valves","name":"Check Valves & Frit Filters","desc":"Inlet check-valve filter kit, dual-ball check valves, and SS frit cartridges.","view":"interior","parts":["700002912","700003755","700002913"]},{"id":"seal-wash","name":"Seal Wash Housing","desc":"Seal-wash housing and high-pressure seals.","view":"interior","parts":["700009194","700006048","700009135"]},{"id":"vent-valve","name":"Vent Valve","desc":"Vent-valve cartridge and associated tubing.","view":"interior","parts":["700006052","430001207","430001208"]},{"id":"degasser","name":"Degasser & Solvent Lines","desc":"Degasser-to-SSV tube assemblies for channels A and B.","view":"interior","parts":["430001113","430001114","430001115","430001116"]},{"id":"filters","name":"Solvent Filters & Markers","desc":"Solvent bottle filters and tubing marker set.","view":"interior","parts":["700003616","700003102","430002800"]},{"id":"air-filter","name":"Air Filter & Side Panel","desc":"Door and side-panel air filters.","view":"exterior","parts":["700005167","401000694"]},{"id":"tubing","name":"Rear Tubing","desc":"Solvent inlet and vent-valve tubing.","view":"interior","parts":["430002800","430001207","430001208"]},{"id":"label","name":"Labels & Documentation","desc":"Replacement instrument labels.","view":"exterior","parts":["700009954"]}],"spots":{"interior":[["pump-head",28,61],["check-valves",38,76],["seal-wash",47,56],["vent-valve",69,57],["degasser",22,27],["filters",66,25],["tubing",83,75]],"exterior":[["air-filter",76,45],["label",59,63]]}},"detector-2998":{"id":"detector-2998","name":"2998 Photodiode Array Detector","short":"2998 PDA","treeName":"2998 PDA","family":"detectors-2998","familyName":"2998 Photodiode Array Detector","category":"detectors","categoryName":"Detectors","summary":"Photodiode array detector with high-brightness deuterium lamp, analytical flow cell, and spectrograph optics.","views":[{"id":"interior","label":"Interior","caption":"Front view — lamp cover removed, optical bench exposed."},{"id":"exterior","label":"Exterior","caption":"Front view — covers installed."},{"id":"rear","label":"Rear","caption":"Rear view — cable connections and drain."}],"assemblies":[{"id":"lamp","name":"PM Kit / Lamp","desc":"High-brightness deuterium lamp and performance-maintenance kit.","view":"interior","parts":["201000281","700009330"]},{"id":"flow-cell","name":"Flow Cell","desc":"Analytical taper-slit flow cell, 10 mm path length, 8.4 µL.","view":"interior","parts":["205000399"]},{"id":"optics","name":"Grating & Mirror","desc":"Spectrograph grating and mirror assembly.","view":"interior","parts":["700009901"]},{"id":"shutter","name":"Shutter Assembly","desc":"Optical shutter used during lamp ignition and dark-current checks.","view":"interior","parts":["700009902"]},{"id":"cable","name":"Cable Assembly","desc":"Analog output and detector cable assembly.","view":"interior","parts":["700009903"]},{"id":"drain","name":"Drain Cup","desc":"Drain cup and tubing for leak management.","view":"interior","parts":["700009904"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009905"]}],"spots":{"interior":[["lamp",32,48],["flow-cell",45,48],["shutter",51,46],["optics",62,46],["cable",74,78],["drain",58,83]],"exterior":[["label",39,73]]}},"detector-2489":{"id":"detector-2489","name":"2489 UV/Vis Detector","short":"2489 UV/Vis","treeName":"2489 UV/Vis","family":"detectors-2489","familyName":"2489 UV/Vis Detector","category":"detectors","categoryName":"Detectors","summary":"Dual-wavelength UV/Vis detector with high-brightness lamp and analytical flow cell.","views":[{"id":"interior","label":"Interior","caption":"Front view — lamp cover removed."},{"id":"exterior","label":"Exterior","caption":"Front view — covers installed."},{"id":"rear","label":"Rear","caption":"Rear view — cable connections and drain."}],"assemblies":[{"id":"lamp","name":"PM Kit / Lamp","desc":"High-brightness deuterium lamp and performance-maintenance kit.","view":"interior","parts":["201000281","700009330"]},{"id":"flow-cell","name":"Flow Cell","desc":"Analytical flow cell, 10 µL.","view":"interior","parts":["WAS081140"]},{"id":"optics","name":"Optics Assembly","desc":"Detector optics and mirror assembly.","view":"interior","parts":["700009911"]},{"id":"cable","name":"Cable Assembly","desc":"Detector cable assembly.","view":"interior","parts":["700009912"]},{"id":"drain","name":"Drain Cup","desc":"Drain cup and tubing.","view":"interior","parts":["700009913"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009914"]}],"spots":{"interior":[["lamp",31,48],["flow-cell",45,63],["optics",63,40],["cable",80,66],["drain",84,82]],"exterior":[["label",61,61]],"rear":[["cable",51,55],["drain",73,72]]}},"detector-2414":{"id":"detector-2414","name":"2414 Refractive Index Detector","short":"2414 RI","treeName":"2414 RI","family":"detectors-2414","familyName":"2414 Refractive Index Detector","category":"detectors","categoryName":"Detectors","summary":"Refractive-index detector for non-UV-absorbing compounds, with insulated flow path and recycle valve.","views":[{"id":"interior","label":"Interior","caption":"Front view — cover removed."},{"id":"exterior","label":"Exterior","caption":"Front view — covers installed."},{"id":"rear","label":"Rear","caption":"Rear view — cable connections and drain."}],"assemblies":[{"id":"flow-cell","name":"RI Flow Cell","desc":"Refractive-index flow cell and insulated connections.","view":"interior","parts":["700009921","700001710"]},{"id":"lamp","name":"Lamp","desc":"Light source for the refractive-index detector.","view":"interior","parts":["700009922"]},{"id":"optics","name":"Optics Assembly","desc":"RI optics assembly.","view":"interior","parts":["700009923"]},{"id":"valves","name":"Valves & Tubing","desc":"Two-way solenoid valve, pressure relief valve, recycle valve, and insulated tubing.","view":"interior","parts":["700002360","700002361","700002362","700001710"]},{"id":"drain","name":"Drain Kit","desc":"Drain cup and tubing.","view":"interior","parts":["700009924"]},{"id":"cable","name":"Cable Assembly","desc":"Detector cable assembly.","view":"interior","parts":["700009925"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009926"]}],"spots":{"interior":[["flow-cell",33,50],["lamp",46,34],["optics",60,48],["valves",72,66],["drain",84,82],["cable",84,57]],"exterior":[["label",60,60]],"rear":[["cable",51,55],["drain",73,72]]}},"alliance-2695":{"id":"alliance-2695","name":"Alliance HPLC System — 2695 Separations Module","short":"2695 Separations Module","treeName":"2695 Separations Module","family":"alliance-hplc","familyName":"Alliance HPLC System","category":"systems","categoryName":"Chromatography Systems","summary":"Integrated solvent management, sample injection, and column-heating module for Alliance HPLC systems.","views":[{"id":"interior","label":"Interior","caption":"Front view — sample compartment and pump access open."},{"id":"exterior","label":"Exterior","caption":"Front view — doors closed."}],"assemblies":[{"id":"syringe","name":"Syringe","desc":"Sample syringe in 100 µL, 250 µL, and 2.5 mL options.","view":"interior","parts":["WAT073109","700000564","WAT077342"]},{"id":"inject-valve","name":"Injection Valve","desc":"High-pressure electric valve rebuild kit, tool kit, and GPV spares.","view":"interior","parts":["WAT045424","WAT045427","WAT270927"]},{"id":"needle","name":"Needle & Needle Pad","desc":"Sample needle assembly and needle pad.","view":"interior","parts":["WAT270945","700000175"]},{"id":"carriage","name":"Carriage Assembly","desc":"Sample carriage and positioning hardware.","view":"interior","parts":["WAT270946"]},{"id":"pump-heads","name":"Pump Heads & Plungers","desc":"Sapphire plungers and high-pressure plunger seals.","view":"interior","parts":["WAT270959","WAT022934","WAT270938","WAT271066"]},{"id":"check-valves","name":"Check Valves","desc":"Alliance solvent-pump check-valve cartridges.","view":"interior","parts":["WAT270941","700002332"]},{"id":"seals","name":"Seals & Seal Kits","desc":"Seal rebuild kit, wash seals, pre-assembled seal pack, and face seals.","view":"interior","parts":["WAT271019","700001318","700002791","WAT270939","WAT271017"]},{"id":"pm-kit","name":"PM Kit","desc":"Performance-maintenance kit for the 2695 module.","view":"interior","parts":["WAT270944"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009971"]}],"spots":{"interior":[["syringe",58,24],["inject-valve",72,34],["needle",40,42],["carriage",36,56],["pump-heads",55,67],["check-valves",67,77],["seals",79,64],["pm-kit",24,73]],"exterior":[["label",58,43]]}},"pump-1525":{"id":"pump-1525","name":"1525 Binary HPLC Pump","short":"1525 Binary Pump","treeName":"1525 Binary Pump","family":"pumps-1525","familyName":"1525 Binary HPLC Pump","category":"pumps","categoryName":"HPLC Pumps","summary":"Binary HPLC pump with two pump heads, PerformancePLUS check valves, purge valve, and solvent filters.","views":[{"id":"interior","label":"Interior","caption":"Front view — cover removed."},{"id":"exterior","label":"Exterior","caption":"Front view — cover installed."}],"assemblies":[{"id":"pump-heads","name":"Pump Heads","desc":"Primary and secondary pump-head assemblies.","view":"interior","parts":["700009931","WAS207069"]},{"id":"check-valves","name":"Check Valves","desc":"PerformancePLUS sapphire and ceramic check-valve cartridges.","view":"interior","parts":["700000254","700002399"]},{"id":"seals","name":"Plunger Seals","desc":"Plunger seals and sapphire plungers.","view":"interior","parts":["WAT026613","WAS207069"]},{"id":"purge-valve","name":"Purge Valve","desc":"Purge-valve assembly for solvent priming.","view":"interior","parts":["700009932"]},{"id":"solvent-filters","name":"Solvent Filters","desc":"Solvent inlet filter and inline filter.","view":"interior","parts":["WAT025531","WAT035190"]},{"id":"tubing","name":"Tubing & Fittings","desc":"Stainless-steel tubing and compression fittings.","view":"interior","parts":["WAT026805","WAT025604"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009933"]}],"spots":{"interior":[["pump-heads",37,52],["check-valves",38,71],["seals",25,63],["purge-valve",63,58],["solvent-filters",72,27],["tubing",82,77]],"exterior":[["label",56,39]]}},"sq-detector-2":{"id":"sq-detector-2","name":"SQ Detector 2","short":"SQ Detector 2","treeName":"SQ Detector 2","family":"ms-sq","familyName":"SQ Detector 2","category":"ms","categoryName":"Mass Spectrometry","summary":"Single-quadrupole LC-MS detector with ESI probe, sample cone, ion guide, and integrated vacuum system.","views":[{"id":"interior","label":"Interior","caption":"Source view — source enclosure open."},{"id":"exterior","label":"Exterior","caption":"Front view — source enclosure closed."}],"assemblies":[{"id":"sample-cone","name":"Sample Cone","desc":"Nickel sample cone with 0.8 mm orifice.","view":"interior","parts":["700005350"]},{"id":"probe","name":"ESI Probe","desc":"Electrospray probe and stainless-steel capillary.","view":"interior","parts":["700000341","700009942"]},{"id":"source","name":"Source Enclosure","desc":"Source enclosure and heater assembly.","view":"interior","parts":["700009941","700009942"]},{"id":"ion-guide","name":"Ion Guide","desc":"Ion guide assembly between the source and quadrupole.","view":"interior","parts":["700009946"]},{"id":"vacuum","name":"Vacuum System","desc":"Roughing pump and vacuum interface.","view":"interior","parts":["700009943","700009944"]},{"id":"cables","name":"Cables & Accessories","desc":"Instrument cable assembly.","view":"interior","parts":["700009945"]},{"id":"label","name":"Label Kit","desc":"Replacement instrument labels.","view":"exterior","parts":["700009955"]}],"spots":{"interior":[["sample-cone",40,50],["probe",30,31],["source",52,38],["ion-guide",62,58],["vacuum",78,75],["cables",84,85]],"exterior":[["label",64,58]]}}};
 
-  "201000281": { name: "PM Kit / Lamp, Long-life Deuterium", cat: "光源", price: 1850, av: "in",
-    desc: "长寿命氘灯预防性维护套件，含灯、密封与安装附件；原厂建议按使用小时数更换。",
-    specs: [["类型", "氘灯"], ["典型寿命", "2,000 h"]] },
-  "700009972": { name: "Lamp Power Supply", cat: "电源", price: 980, av: "mto", assumed: true,
-    desc: "灯电源模块。料号为演示占位值。", specs: [["输入", "100–240 V"], ["包装", "1 件"]] },
-  "205000399": { name: "Flow Cell, Analytical", cat: "流通池", price: 2240, av: "in",
-    desc: "分析型流通池，决定检测器线性范围与峰形；更换后需做波长与能量校验。",
-    specs: [["光程", "10 mm"], ["池体积", "8.4 µL"]] },
-  "700009973": { name: "Flow Cell Gasket Kit", cat: "密封件", price: 168, av: "in", assumed: true,
-    desc: "流通池密封垫套件。料号为演示占位值。", specs: [["包装", "2/pk"], ["材质", "PTFE"]] },
-  "700009976": { name: "Shutter Assembly", cat: "光路", price: 540, av: "in", assumed: true,
-    desc: "光路快门总成，用于暗电流校正。料号为演示占位值。", specs: [["响应", "< 50 ms"], ["包装", "1 件"]] },
-  "700009974": { name: "Mirror Assembly", cat: "光路", price: 1180, av: "mto", assumed: true,
-    desc: "光路反射镜组件。料号为演示占位值。", specs: [["镀层", "增强铝"], ["包装", "1 件"]] },
-  "700009975": { name: "Grating Assembly", cat: "光路", price: 2360, av: "mto", assumed: true,
-    desc: "光栅组件，决定波长范围。料号为演示占位值。", specs: [["刻线", "1200 g/mm"], ["包装", "1 件"]] },
-  "700009977": { name: "Lamp Access Cover", cat: "外壳", price: 74, av: "in", assumed: true,
-    desc: "灯室检修盖板。料号为演示占位值。", specs: [["包装", "1 件"], ["材质", "钣金"]] },
-  "201000193": { name: "Label Kit, 2998 PDA", cat: "文档与标签", price: 22, av: "in",
-    desc: "检测器标识与警示标签套件。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] }
-};
-
-const PRODUCTS = {
-  qsm: {
-    id: "qsm",
-    name: "ACQUITY UPLC H-Class Plus Quaternary Solvent Manager",
-    short: "Quaternary Solvent Manager (QSM)",
-    treeName: "QSM 四元溶剂管理器",
-    family: "h-class",
-    familyName: "ACQUITY UPLC H-Class Plus",
-    category: "chrom",
-    categoryName: "色谱系统",
-    summary: "四元溶剂管理器：四通道脱气、梯度配比、高压混合与进样阀流路。",
-    kpis: [["装配件", "10"], ["零件", "25"], ["视图", "3"]],
-    views: [
-      { id: "interior", label: "Interior", caption: "前视图 — 门打开，流路暴露" },
-      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" },
-      { id: "rear", label: "Rear", caption: "后视图 — 管路与接口" }
-    ],
-    assemblies: [
-      { id: "pump-head", name: "Pump Head & Plungers", desc: "泵头、蓝宝石柱塞、高压密封与支撑板。", view: "interior",
-        parts: ["700002595", "700002600", "700002599", "700002601", "WAT076152"] },
-      { id: "check-valves", name: "Check Valves", desc: "入口与出口单向阀芯，控制溶剂单向流动。", view: "interior",
-        parts: ["700005164", "700003755"] },
-      { id: "seal-wash", name: "Seal Wash Housing", desc: "密封清洗腔体与密封件，冲洗柱塞后侧。", view: "interior",
-        parts: ["700002597", "700002598", "700006048", "700002601"] },
-      { id: "mixer", name: "Mixer Manifold", desc: "静态混合器与四条 GPV 至混合器管路。", view: "interior",
-        parts: ["700005119", "430002387", "430002388", "430002390", "430002400"] },
-      { id: "i2v", name: "i2V Valve", desc: "集成进样阀芯与排气阀组件。", view: "interior",
-        parts: ["700005165", "700002660", "430002316"] },
-      { id: "gpv", name: "GPV & Filters", desc: "梯度比例阀、溶剂过滤芯与标记套件。", view: "interior",
-        parts: ["700005173", "700005167", "430002208", "700003102"] },
-      { id: "degasser", name: "Degasser & Tubing", desc: "真空脱气腔体与溶剂管路。", view: "interior",
-        parts: ["700009953", "430002389", "430002208", "700003102"] },
-      { id: "air-filter", name: "Air Filter & Side Panel", desc: "门板进风滤网与侧板滤网。", view: "exterior",
-        parts: ["401000694", "700005167"] },
-      { id: "tubing", name: "Rear Tubing & Waste Lines", desc: "排气阀、传感器与废液管路。", view: "rear",
-        parts: ["430002317", "430002319", "430002357"] },
-      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
-        parts: ["700009951"] }
-    ],
-    spots: {
-      interior: [["pump-head", 40, 61], ["check-valves", 38, 75], ["seal-wash", 49, 61],
-                 ["mixer", 58, 48], ["i2v", 69, 65], ["gpv", 66, 31], ["degasser", 30, 50]],
-      exterior: [["air-filter", 73, 44], ["label", 39, 73]],
-      rear: [["tubing", 50, 50]]
-    }
-  },
-  sm: {
-    id: "sm",
-    name: "ACQUITY UPLC H-Class Plus Sample Manager — FTN",
-    short: "Sample Manager (SM-FTN)",
-    treeName: "SM-FTN 样品管理器",
-    family: "h-class",
-    familyName: "ACQUITY UPLC H-Class Plus",
-    category: "chrom",
-    categoryName: "色谱系统",
-    summary: "流通针式样品管理器：进样针、注射器、针清洗站与样品舱。",
-    kpis: [["装配件", "8"], ["零件", "18"], ["视图", "2"]],
-    views: [
-      { id: "interior", label: "Interior", caption: "前视图 — 门打开，样品舱与流路可见" },
-      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" }
-    ],
-    assemblies: [
-      { id: "needle-seat", name: "Needle & Seat", desc: "流通式进样针、导向套、针座与密封。", view: "interior",
-        parts: ["700011628", "405008854", "405011492", "700005234"] },
-      { id: "inject-valve", name: "Injection Valve", desc: "高压进样阀芯与废液管路。", view: "interior",
-        parts: ["700005236", "430002349"] },
-      { id: "syringe-loop", name: "Syringe & Sample Loop", desc: "计量注射器与 15 µL 定量环。", view: "interior",
-        parts: ["700009961", "430002351"] },
-      { id: "wash-station", name: "Needle Wash Station", desc: "针外壁与内壁清洗站。", view: "interior",
-        parts: ["700009962", "700005234"] },
-      { id: "sample-compartment", name: "Sample Compartment", desc: "样品舱门与 96 位样品盘。", view: "interior",
-        parts: ["700009963", "700009964"] },
-      { id: "tubing", name: "Tubing & Waste", desc: "阀后管路与废液管。", view: "interior",
-        parts: ["430002317", "430002357"] },
-      { id: "air-filter", name: "Air Filter", desc: "门板进风滤网。", view: "exterior",
-        parts: ["401000694", "700005167"] },
-      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
-        parts: ["700009952"] }
-    ],
-    spots: {
-      interior: [["needle-seat", 35, 34], ["inject-valve", 60, 43], ["syringe-loop", 70, 50],
-                 ["wash-station", 50, 65], ["sample-compartment", 34, 69], ["tubing", 68, 76]],
-      exterior: [["air-filter", 73, 38], ["label", 39, 73]]
-    }
-  },
-  pda: {
-    id: "pda",
-    name: "ACQUITY UPLC PDA Detector — 2998",
-    short: "2998 Photodiode Array Detector",
-    treeName: "2998 PDA 检测器",
-    family: "pda-family",
-    familyName: "ACQUITY UPLC PDA Detector",
-    category: "detector",
-    categoryName: "检测器",
-    summary: "二极管阵列检测器：氘灯、光路、快门与分析型流通池。",
-    kpis: [["装配件", "6"], ["零件", "9"], ["视图", "2"]],
-    views: [
-      { id: "interior", label: "Interior", caption: "前视图 — 灯室与光路暴露" },
-      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" }
-    ],
-    assemblies: [
-      { id: "lamp", name: "PM Kit / Lamp", desc: "长寿命氘灯预防性维护套件；原工具中的经典定位入口。", view: "interior",
-        parts: ["201000281", "700009972"] },
-      { id: "flow-cell", name: "Flow Cell", desc: "分析型流通池与密封垫；更换后需做能量校验。", view: "interior",
-        parts: ["205000399", "700009973"] },
-      { id: "shutter", name: "Shutter", desc: "光路快门，用于暗电流校正。", view: "interior",
-        parts: ["700009976"] },
-      { id: "optics", name: "Optics Bench", desc: "反射镜与光栅组件。", view: "interior",
-        parts: ["700009974", "700009975"] },
-      { id: "cover", name: "Lamp Access Cover", desc: "灯室检修盖板。", view: "exterior",
-        parts: ["700009977"] },
-      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
-        parts: ["201000193"] }
-    ],
-    spots: {
-      interior: [["lamp", 32, 48], ["flow-cell", 45, 48], ["shutter", 51, 46], ["optics", 62, 46]],
-      exterior: [["cover", 73, 45], ["label", 39, 73]]
-    }
-  }
-};
-
-const CATEGORIES = [
-  { id: "chrom", name: "色谱系统", en: "Chromatography Systems", families: [
-    { id: "h-class", name: "ACQUITY UPLC H-Class Plus", products: ["qsm", "sm"] }
-  ]},
-  { id: "detector", name: "检测器", en: "Detectors", families: [
-    { id: "pda-family", name: "ACQUITY UPLC PDA Detector", products: ["pda"] }
-  ]}
-];
+const CATEGORIES = [{"id":"systems","name":"色谱系统","en":"Chromatography Systems","families":[{"id":"acquity-h-class","name":"ACQUITY UPLC H-Class Plus System","products":["acquity-h-class-qsm","acquity-h-class-sm","acquity-h-class-cm"]},{"id":"acquity-i-class","name":"ACQUITY UPLC I-Class Plus System","products":["acquity-i-class-bsm"]},{"id":"alliance-hplc","name":"Alliance HPLC System","products":["alliance-2695"]}]},{"id":"pumps","name":"液相泵","en":"HPLC Pumps","families":[{"id":"pumps-1525","name":"1525 Binary HPLC Pump","products":["pump-1525"]}]},{"id":"detectors","name":"检测器","en":"Detectors","families":[{"id":"detectors-2998","name":"2998 Photodiode Array Detector","products":["detector-2998"]},{"id":"detectors-2489","name":"2489 UV/Vis Detector","products":["detector-2489"]},{"id":"detectors-2414","name":"2414 Refractive Index Detector","products":["detector-2414"]}]},{"id":"ms","name":"质谱","en":"Mass Spectrometry","families":[{"id":"ms-sq","name":"SQ Detector 2","products":["sq-detector-2"]}]}];
 
 /* part -> where used */
 const USAGE = {};
@@ -1062,7 +831,7 @@ const AVAIL = {
 
 /* ==================================================================== state */
 const state = {
-  productId: "qsm",
+  productId: "acquity-h-class-qsm",
   viewId: "interior",
   assemblyId: null,
   partNo: null,
@@ -1139,6 +908,78 @@ function exteriorShell() {
     '<rect x="506" y="168" width="40" height="48" rx="2" fill="url(#grille)"/>' +
     '<rect x="196" y="292" width="112" height="30" rx="2" fill="#fff" stroke="#c3d3e0"/>' +
     '<text x="252" y="311" font-size="9" font-weight="700" fill="#0b2a4a" text-anchor="middle" letter-spacing="1">ACQUITY</text>';
+}
+
+/* ---------------------------------------------- generated scenes (remaining
+   products in the catalogue are drawn from the same hotspot coordinates) */
+function instrumentLabel(p) {
+  if (p.id.indexOf("alliance") >= 0) return "ALLIANCE HPLC";
+  if (p.id.indexOf("sq-detector") >= 0) return "SQ DETECTOR 2";
+  if (p.id.indexOf("1525") >= 0) return "1525 BINARY PUMP";
+  if (p.id.indexOf("2414") >= 0) return "2414 RI DETECTOR";
+  if (p.id.indexOf("2489") >= 0) return "2489 UV/VIS";
+  if (p.id.indexOf("2998") >= 0) return "ACQUITY PDA";
+  if (p.id.indexOf("bsm") >= 0) return "ACQUITY I-CLASS";
+  return "ACQUITY UPLC";
+}
+
+function rearShell() {
+  return '<rect x="170" y="86" width="380" height="248" rx="4" fill="#eef3f7" stroke="#bccddb"/>' +
+    '<rect x="196" y="120" width="72" height="46" rx="3" fill="#fff" stroke="#a8bccd"/>' +
+    '<text x="232" y="148" font-size="7.5" fill="#5e7183" text-anchor="middle">POWER</text>' +
+    '<circle cx="214" cy="200" r="9" fill="#dfe9f1" stroke="#a8bccd"/>' +
+    '<circle cx="242" cy="200" r="9" fill="#dfe9f1" stroke="#a8bccd"/>' +
+    '<text x="228" y="224" font-size="7" fill="#7c8fa1" text-anchor="middle">ETHERNET</text>' +
+    '<path d="M300 300 C 300 250 340 240 360 240 C 380 240 420 250 420 300" fill="none" stroke="#0b88b0" stroke-width="2.4"/>' +
+    '<path d="M300 316 C 300 264 340 254 360 254 C 380 254 420 264 420 316" fill="none" stroke="#21b6d9" stroke-width="2"/>' +
+    '<rect x="470" y="180" width="44" height="14" rx="2" fill="#fff" stroke="#a8bccd"/>' +
+    '<rect x="470" y="204" width="44" height="14" rx="2" fill="#fff" stroke="#a8bccd"/>' +
+    '<text x="492" y="178" font-size="7" fill="#5e7183" text-anchor="middle">WASTE</text>' +
+    '<text x="492" y="232" font-size="7" fill="#5e7183" text-anchor="middle">VENT</text>';
+}
+
+function layoutFor(p, viewId) {
+  const ids = p.assemblies.filter(a => a.view === viewId).map(a => a.id);
+  const n = ids.length;
+  if (!n) return [];
+  const cols = Math.min(3, n);
+  const rows = Math.ceil(n / cols);
+  return ids.map((id, i) => {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const x = cols === 1 ? 50 : 30 + c * (40 / (cols - 1));
+    const y = rows === 1 ? 52 : 30 + r * (44 / (rows - 1));
+    return [id, x, y];
+  });
+}
+
+function genericScene(p, viewId) {
+  if (viewId === "exterior") return svgWrap(bodyShell(instrumentLabel(p)) + exteriorShell());
+  if (viewId === "rear") return svgWrap(bodyShell(instrumentLabel(p)) + rearShell());
+
+  const items = layoutFor(p, viewId);
+  const fills = ["#e7f6fb", "#eef3f7", "#f0f6fa"];
+  const centres = items.map(sp => ({ id: sp[0], cx: (sp[1] / 100) * 720, cy: (sp[2] / 100) * 420 }));
+
+  let lines = "";
+  for (let i = 1; i < centres.length; i++) {
+    const a = centres[i - 1], b = centres[i];
+    lines += '<path d="M' + a.cx.toFixed(1) + ' ' + a.cy.toFixed(1) + ' L' + b.cx.toFixed(1) + ' ' + b.cy.toFixed(1) +
+      '" stroke="#bfe3ee" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>';
+  }
+
+  const blocks = centres.map((c, i) => {
+    const a = p.assemblies.find(x => x.id === c.id);
+    if (!a) return "";
+    const label = a.name.length > 19 ? a.name.slice(0, 18) + "…" : a.name;
+    return '<g>' +
+      '<rect x="' + (c.cx - 46).toFixed(1) + '" y="' + (c.cy - 21).toFixed(1) + '" width="92" height="42" rx="4" fill="' + fills[i % 3] + '" stroke="#8fa6b9"/>' +
+      '<rect x="' + (c.cx - 36).toFixed(1) + '" y="' + (c.cy - 14).toFixed(1) + '" width="72" height="8" rx="2" fill="#ffffff" stroke="#c3d6e3"/>' +
+      '<text x="' + c.cx.toFixed(1) + '" y="' + (c.cy + 10).toFixed(1) + '" font-size="6.4" fill="#5e7183" text-anchor="middle">' + esc(label) + '</text>' +
+    '</g>';
+  }).join("");
+
+  return svgWrap(openDoor() + bodyShell(instrumentLabel(p)) + (viewId === "rear" ? rearShell() : interiorShell()) + lines + blocks);
 }
 
 const SCENES = {
@@ -1265,7 +1106,14 @@ const SCENES = {
       '<circle cx="440" cy="196" r="9" fill="#fff" stroke="#0b88b0"/>' +
       '<text x="446" y="268" font-size="7.5" fill="#5e7183" text-anchor="middle">Optics bench</text>' +
       '<text x="474" y="196" font-size="7" fill="#7c8fa1">Grating</text>' +
-      '<text x="402" y="256" font-size="7" fill="#7c8fa1">Mirror</text>'
+      '<text x="402" y="256" font-size="7" fill="#7c8fa1">Mirror</text>' +
+      /* cable */
+      '<path d="M470 250 C 500 280 516 300 524 312" fill="none" stroke="#8fa6b9" stroke-width="2.4"/>' +
+      '<rect x="518" y="312" width="30" height="22" rx="2" fill="#e4edf4" stroke="#8fa6b9"/>' +
+      '<text x="533" y="346" font-size="6.5" fill="#7c8fa1" text-anchor="middle">Cable</text>' +
+      /* drain */
+      '<path d="M404 320 h28 l-4 22 h-20 z" fill="#eef3f7" stroke="#8fa6b9"/>' +
+      '<text x="418" y="352" font-size="6.5" fill="#7c8fa1" text-anchor="middle">Drain</text>'
     ),
     exterior: svgWrap(
       bodyShell("ACQUITY UPLC PDA") +
@@ -1333,7 +1181,7 @@ function renderStage() {
   $("#stageSub").textContent = p.summary;
 
   $("#viewTabs").innerHTML = p.views.map(v => {
-    const n = p.spots[v.id] ? p.spots[v.id].length : 0;
+    const n = (SCENES[p.id] || {})[v.id] ? (p.spots[v.id] || []).length : layoutFor(p, v.id).length;
     return '<button class="tab ' + (v.id === state.viewId ? "on" : "") + '" data-action="view" data-id="' + v.id + '">' +
       v.label + ' <em>' + n + '</em></button>';
   }).join("");
@@ -1342,7 +1190,8 @@ function renderStage() {
     '<button class="' + (state.zoom === z ? "on" : "") + '" data-action="zoom" data-z="' + z + '">' + z + '%</button>'
   ).join("");
 
-  const spots = p.spots[state.viewId] || [];
+  const customScene = (SCENES[p.id] || {})[state.viewId];
+  const spots = customScene ? (p.spots[state.viewId] || []) : layoutFor(p, state.viewId);
   const hotspots = spots.map(pair => {
     const id = pair[0];
     const a = p.assemblies.find(x => x.id === id);
@@ -1358,7 +1207,7 @@ function renderStage() {
       '<span class="tip"><b>' + esc(a.name) + '</b><i>No. ' + n + ' · ' + a.parts.length + ' 个零件 · 点击定位</i></span></button>';
   }).join("");
 
-  $("#layer").innerHTML = SCENES[p.id][state.viewId] + hotspots;
+  $("#layer").innerHTML = ((SCENES[p.id] || {})[state.viewId] || genericScene(p, state.viewId)) + hotspots;
   applyZoom();
   renderCaption();
 }
@@ -1571,7 +1420,7 @@ function toast(msg) {
 }
 
 function resetDemo() {
-  state.productId = "qsm";
+  state.productId = "acquity-h-class-qsm";
   state.viewId = "interior";
   state.assemblyId = null;
   state.partNo = null;
@@ -1605,7 +1454,7 @@ function renderFlow() {
 
 function runFlow(key) {
   if (key === "enter") {
-    selectProduct("qsm");
+    selectProduct("acquity-h-class-qsm");
     toast("① 从左侧层级树选择机型，图形定位入口自动展开");
   } else if (key === "view") {
     setView("exterior");
@@ -1639,15 +1488,16 @@ function runFlow(key) {
 
 /* design notes */
 const NOTES = [
-  ["层级入口", "分类 → 家族 → 机型三级树常驻左侧；当前机型高亮，并同步顶部面包屑（GPL Home Page 为根）。"],
-  ["图形化定位", "进入机型即渲染带编号热点的仪器示意图，默认 Interior，无需二次点击即可开始定位。"],
+  ["层级入口", "分类 → 家族 → 机型三级树覆盖 4 个分类、8 个家族、10 个机型；当前机型高亮，并同步顶部面包屑（GPL Home Page 为根）。"],
+  ["图形化定位", "进入任意机型即渲染带编号热点的仪器示意图，默认 Interior，无需二次点击即可开始定位。"],
+  ["示意图生成", "主力机型使用手工绘制的分解示意图；其余机型由装配件热点坐标生成模块区块，编号位置与右侧列表严格一一对应。"],
   ["视图切换", "Interior / Exterior / Rear 三个视图各自持有热点集合；编号按装配件在产品内的固定顺序，切换视图不重排。"],
   ["悬停反馈", "热点放大并浮出名称与零件数，只做预览，不改变右侧面板，避免误操作。"],
   ["选中联动", "点击热点 → 图上红色选中环 + 右侧对应装配件卡片展开，子部件视图与图形双向对应。"],
   ["跨视图定位", "装配件不在当前视图时，列表仍保留并标注「不在当前视图」，点击自动切换视图并定位。"],
   ["仪器内检索", "在图形下方按装配件名或料号过滤；0 结果时保留机型上下文并给出清除入口。"],
   ["零件下钻", "在右侧面板内完成装配件 → 零件 → 详情的下钻，不跳页；返回保留当前定位。"],
-  ["假设标注", "推断料号统一标记「假设」，详情内说明占位性质；设计标注面板列出全部推断点。"],
+  ["数据来源", "料号、名称、包装与适配机型取自公开的 Waters 目录与支持文档；无公开出处的推断项统一标记「假设」。"],
   ["缩放", "100 / 125 / 150% 缩放作用于整层（示意图 + 热点），命中区域同步放大，保持可点击。"]
 ];
 
