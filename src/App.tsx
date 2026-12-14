@@ -11,6 +11,7 @@ import { PartPage } from "./pages/PartPage";
 import { SearchPage } from "./pages/SearchPage";
 import { AssumptionsPage } from "./pages/AssumptionsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { UniversalApp } from "./universal/UniversalApp";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -20,12 +21,11 @@ function ScrollToTop() {
   return null;
 }
 
-function AppShell() {
+function SiteShell() {
   const { cartOpen, closeCart } = useAppState();
 
   return (
     <div className="app-shell">
-      <ScrollToTop />
       <Header />
       <main>
         <Routes>
@@ -49,8 +49,13 @@ export default function App() {
   return (
     <AppStateProvider>
       <HashRouter>
-        <AppShell />
+        <ScrollToTop />
+        <Routes>
+          <Route path="/atlas/*" element={<UniversalApp />} />
+          <Route path="/*" element={<SiteShell />} />
+        </Routes>
       </HashRouter>
     </AppStateProvider>
   );
 }
+

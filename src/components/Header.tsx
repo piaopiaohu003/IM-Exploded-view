@@ -67,6 +67,7 @@ export function Header() {
               Locator home
             </NavLink>
             <NavLink to="/search">Part search</NavLink>
+            <NavLink to="/atlas">通用定位器</NavLink>
             <NavLink to="/assumptions">Sources &amp; assumptions</NavLink>
           </nav>
 
@@ -116,6 +117,9 @@ export function Header() {
               </NavLink>
               <NavLink to="/search" onClick={() => setMobileOpen(false)}>
                 Part search
+              </NavLink>
+              <NavLink to="/atlas" onClick={() => setMobileOpen(false)}>
+                通用定位器
               </NavLink>
               <NavLink to="/assumptions" onClick={() => setMobileOpen(false)}>
                 Sources &amp; assumptions
