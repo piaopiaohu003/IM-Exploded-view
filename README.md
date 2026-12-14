@@ -36,8 +36,9 @@ The app uses hash routing, so the built `dist/` folder works from a static host 
 
 ## Interaction prototype
 
-[`prototype/gpl-interaction-prototype.html`](prototype/gpl-interaction-prototype.html) is a standalone,
-dependency-free prototype of the hierarchy + graphical locator interaction. Open it directly in a browser:
+[`public/prototype/gpl-interaction-prototype.html`](public/prototype/gpl-interaction-prototype.html) is a standalone,
+dependency-free prototype of the hierarchy + graphical locator interaction. Open it directly in a browser,
+or visit `/prototype/gpl-interaction-prototype.html` on a built deployment:
 product tree, Interior/Exterior/Rear views, numbered hotspots, in-instrument search, part drill-down,
 and a design-annotation drawer explaining each interaction decision.
 
