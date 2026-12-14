@@ -1,0 +1,292 @@
+/* 门户补充与覆盖样式（基线 live.css 已含 .portal-* 主体） */
+
+/* —— 统一内容定宽：全宽 section 的直接子元素 + 顶层非全宽内容 —— */
+.portal-shell main > .portal-hero > *,
+.portal-shell main > .portal-section > *,
+.portal-shell main > .hub-hero > *,
+.portal-shell main > .explore-hero > *,
+.portal-shell main > .about-hero > *,
+.portal-shell main > .hub-grid,
+.portal-shell main > .hub-filters,
+.portal-shell main > .product-lines,
+.portal-shell main > .portal-page-body,
+.portal-shell main > .case-metrics,
+.portal-shell main > .at-docs-cta,
+.portal-shell main > .glossary-section,
+.portal-shell main > .explore-group,
+.portal-shell main > .explore-summary,
+.portal-shell main > .portal-breadcrumb,
+.portal-shell main > .about-body {
+  width: min(1240px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+@media (max-width: 720px) {
+  .portal-shell main > .portal-hero > *,
+  .portal-shell main > .portal-section > *,
+  .portal-shell main > .hub-hero > *,
+  .portal-shell main > .explore-hero > *,
+  .portal-shell main > .about-hero > *,
+  .portal-shell main > .hub-grid,
+  .portal-shell main > .hub-filters,
+  .portal-shell main > .product-lines,
+  .portal-shell main > .portal-page-body,
+  .portal-shell main > .case-metrics,
+  .portal-shell main > .at-docs-cta,
+  .portal-shell main > .glossary-section,
+  .portal-shell main > .explore-group,
+  .portal-shell main > .explore-summary,
+  .portal-shell main > .portal-breadcrumb,
+  .portal-shell main > .about-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* —— 首页技术卡片：交互反馈 —— */
+.portal-shell .tech-card {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.18s ease;
+}
+.portal-shell .tech-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: var(--p-orange, #e0642a);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s ease;
+}
+.portal-shell .tech-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -18px rgba(20, 24, 22, 0.45);
+}
+.portal-shell .tech-card:hover::after {
+  transform: scaleX(1);
+}
+.portal-shell .tech-card:active {
+  transform: translateY(-1px) scale(0.996);
+}
+.portal-shell .tech-card:focus-visible {
+  outline: 2px solid var(--p-orange, #e0642a);
+  outline-offset: 2px;
+}
+.portal-shell .tech-card:hover .tech-card-glyph svg {
+  transform: scale(1.08);
+}
+.portal-shell .tech-card-glyph svg {
+  transition: transform 0.2s ease;
+}
+.portal-shell .tech-card .app-card,
+.portal-shell .app-card,
+.portal-shell .case-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.portal-shell .app-card:hover,
+.portal-shell .case-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px -18px rgba(20, 24, 22, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-shell .tech-card,
+  .portal-shell .tech-card::after,
+  .portal-shell .tech-card-glyph svg,
+  .portal-shell .app-card,
+  .portal-shell .case-card {
+    transition: none;
+  }
+  .portal-shell .tech-card:hover,
+  .portal-shell .app-card:hover,
+  .portal-shell .case-card:hover {
+    transform: none;
+  }
+}
+
+/* —— 快捷入口与定位器横幅 —— */
+.portal-quick {
+  padding-top: 40px;
+  padding-bottom: 0;
+  border-top: 0;
+}
+.portal-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .portal-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.portal-locator-band {
+  background: #171c1f;
+  color: #efebe0;
+  border-top: 0;
+}
+.portal-band-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.portal-shell main .portal-locator-band h2 { color: #f5f1e6; margin: 8px 0 12px; }
+.portal-shell main .portal-locator-band p { color: #b6bdb8; max-width: 64ch; }
+.portal-shell main .portal-locator-band .portal-kicker { color: #e0642a; }
+
+/* —— 详情/列表补充 —— */
+.portal-breadcrumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 20px;
+  font-size: 12px;
+  color: var(--p-muted, #7c8280);
+}
+.portal-breadcrumb a:hover { color: var(--p-orange, #e0642a); }
+.content-section { padding: 22px 0; border-bottom: 1px solid var(--p-line, #e2ddd0); }
+.content-section h2 { font-size: 20px; margin-bottom: 10px; }
+.content-section p { line-height: 1.8; color: #3a4245; }
+.content-section ul { padding-left: 20px; line-height: 1.8; color: #3a4245; }
+.entry-card-summary { font-size: 12.5px; color: #5a6265; line-height: 1.6; margin-top: 6px; }
+.tech-card-desc { font-size: 12.5px; color: #5a6265; line-height: 1.6; margin-top: 8px; }
+.hub-hero-tagline { font-size: 16px; font-weight: 600; color: var(--p-orange, #e0642a); margin: 6px 0 10px; }
+.detail-metrics { display: flex; gap: 28px; flex-wrap: wrap; padding: 20px 0; }
+.detail-metrics strong { display: block; font-size: 20px; }
+.detail-metrics span { font-size: 12px; color: #6a7275; }
+.explore-result-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--p-line, #e2ddd0);
+  font-size: 13px;
+}
+.explore-result-code { font-family: ui-monospace, monospace; color: var(--p-orange, #e0642a); }
+.explore-group { padding: 22px 0; }
+.explore-group h2 { font-size: 18px; margin-bottom: 12px; }
+.explore-summary { padding-top: 18px; font-size: 13px; color: #5a6265; }
+
+/* —— 头部搜索与移动导航 —— */
+.portal-header-search {
+  display: flex;
+  gap: 10px;
+  padding: 12px 32px;
+  border-top: 1px solid var(--p-line, #e2ddd0);
+}
+.portal-header-search input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--p-line, #d6d0c2);
+  background: #fff;
+  font: inherit;
+}
+.portal-mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 16px;
+}
+.portal-mobile-nav a {
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--p-line, #e2ddd0);
+  font-size: 15px;
+}
+
+/* —— 让 at-* 组件（按钮/表格/标签）在 portal 内可用 —— */
+.portal-shell {
+  --at-ink: #1b2022;
+  --at-ink-soft: #4e5659;
+  --at-muted: #7c8280;
+  --at-paper: #f1eee6;
+  --at-surface: #fcfbf6;
+  --at-surface-2: #f4f0e6;
+  --at-line: #d6d0c2;
+  --at-line-soft: #e7e1d4;
+  --at-accent: #d95d24;
+  --at-accent-soft: #f7e5d8;
+  --at-ok: #2c7350;
+  --at-ok-soft: #e6f1ea;
+  --at-warn: #9a6c12;
+  --at-warn-soft: #f7eed8;
+  --at-mono: "SFMono-Regular", Consolas, Menlo, monospace;
+}
+.portal-shell .at-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--at-ink);
+  background: var(--at-surface);
+  border: 1px solid var(--at-line);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.portal-shell .at-button-primary {
+  color: #f6f2e8;
+  background: #1d2325;
+  border-color: #1d2325;
+}
+.portal-shell .at-button-primary:hover {
+  color: #fff;
+  background: var(--at-accent);
+  border-color: var(--at-accent);
+}
+
+/* —— 快捷入口卡片：flex 布局覆盖 —— */
+.portal-quick-grid .portal-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 18px;
+  background: var(--at-surface);
+  border: 1px solid var(--at-line);
+  border-radius: 3px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.portal-quick-grid .portal-entry:hover {
+  transform: translateY(-3px);
+  border-color: var(--at-accent);
+  box-shadow: 0 12px 24px -18px rgba(20, 24, 22, 0.4);
+}
+.portal-quick-grid .portal-entry-icon {
+  flex: none;
+  color: var(--at-accent);
+}
+.portal-quick-grid .portal-entry-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.portal-quick-grid .portal-entry-inner strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.portal-quick-grid .portal-entry-inner small {
+  font-size: 11px;
+  color: var(--at-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .portal-quick-grid .portal-entry { gap: 10px; padding: 16px 12px; }
+  .portal-quick-grid .portal-entry-inner strong { font-size: 13.5px; }
+  .portal-quick-grid .portal-entry-strip { display: none; }
+}
+.portal-quick-grid .portal-entry-strip {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--at-accent);
+  font-size: 18px;
+}

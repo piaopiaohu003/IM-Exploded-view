@@ -1,9 +1,16 @@
 import { useEffect } from "react";
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
-import { CartDrawer } from "./components/CartDrawer";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
 import { AppStateProvider, useAppState } from "./state/AppState";
+import { CartDrawer } from "./components/CartDrawer";
+import { UniversalApp } from "./universal/UniversalApp";
+import { PortalHeader } from "./portal/PortalHeader";
+import { PortalFooter } from "./portal/PortalFooter";
+import { PortalHomePage } from "./portal/PortalHomePage";
+import { HubPage } from "./portal/HubPage";
+import { ContentDetailPage } from "./portal/ContentDetailPage";
+import { ProductsPage } from "./portal/ProductsPage";
+import { ExplorePage } from "./portal/ExplorePage";
+import { AboutPage } from "./portal/AboutPage";
 import { HomePage } from "./pages/HomePage";
 import { FamilyPage } from "./pages/FamilyPage";
 import { ProductPage } from "./pages/ProductPage";
@@ -11,25 +18,41 @@ import { PartPage } from "./pages/PartPage";
 import { SearchPage } from "./pages/SearchPage";
 import { AssumptionsPage } from "./pages/AssumptionsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import "./portal/portal.css";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [pathname]);
   return null;
 }
 
-function AppShell() {
+function SiteShell() {
   const { cartOpen, closeCart } = useAppState();
-
   return (
-    <div className="app-shell">
+    <div className="portal-shell">
       <ScrollToTop />
-      <Header />
+      <PortalHeader />
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<PortalHomePage />} />
+          <Route path="/technologies" element={<HubPage kind="technology" />} />
+          <Route path="/technologies/:slug" element={<ContentDetailPage />} />
+          <Route path="/applications" element={<HubPage kind="application" />} />
+          <Route path="/applications/:slug" element={<ContentDetailPage />} />
+          <Route path="/solutions" element={<HubPage kind="solution" />} />
+          <Route path="/solutions/:slug" element={<ContentDetailPage />} />
+          <Route path="/cases" element={<HubPage kind="case" />} />
+          <Route path="/cases/:slug" element={<ContentDetailPage />} />
+          <Route path="/resources" element={<HubPage kind="resource" />} />
+          <Route path="/resources/:slug" element={<ContentDetailPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/about" element={<AboutPage />} />
+
+          {/* Waters Graphical Parts Locator 重建档案 */}
+          <Route path="/catalog" element={<HomePage />} />
           <Route path="/family/:familyId" element={<FamilyPage />} />
           <Route path="/product/:productId" element={<ProductPage />} />
           <Route path="/product/:productId/assembly/:assemblyId" element={<ProductPage />} />
@@ -39,7 +62,7 @@ function AppShell() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <Footer />
+      <PortalFooter />
       <CartDrawer open={cartOpen} onClose={closeCart} />
     </div>
   );
@@ -49,7 +72,10 @@ export default function App() {
   return (
     <AppStateProvider>
       <HashRouter>
-        <AppShell />
+        <Routes>
+          <Route path="/atlas/*" element={<UniversalApp />} />
+          <Route path="/*" element={<SiteShell />} />
+        </Routes>
       </HashRouter>
     </AppStateProvider>
   );

@@ -1,0 +1,51 @@
+/* 本轮新增/覆盖样式（基线 live.css 已含 .at-* 全量样式） */
+
+.atlas .at-docs-section > h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.atlas .at-docs-section .at-copy {
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--at-ink-soft);
+}
+
+.atlas .at-docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.atlas .at-conflict-list {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--at-ink-soft);
+}
+
+.atlas .at-conflict-list li {
+  margin-bottom: 5px;
+  line-height: 1.55;
+}
+
+.atlas .at-steps-docs li > span {
+  display: none;
+}
+
+/* 结构图：前面板细节打印/对比优化 */
+.atlas .at-canvas-svg text {
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .atlas .at-docs-main {
+    padding: 22px 14px 40px;
+  }
+  .atlas .at-docs-hero h1 {
+    font-size: 30px;
+  }
+}
