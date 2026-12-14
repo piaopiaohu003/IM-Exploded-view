@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Graphical Parts Locator — 交互原型</title>
+<style>
+  :root {
+    --navy: #0b2a4a;
+    --navy-700: #123c63;
+    --navy-600: #1b4d78;
+    --cyan: #0b88b0;
+    --cyan-bright: #21b6d9;
+    --cyan-soft: #e7f6fb;
+    --red: #a4262c;
+    --ink: #162b3d;
+    --muted: #5e7183;
+    --muted-light: #7c8fa1;
+    --line: #cfdae5;
+    --line-soft: #e3ebf2;
+    --bg: #eef2f6;
+    --panel: #ffffff;
+    --band: #e9eef4;
+    --green: #1e7a4c;
+    --amber: #9a6a00;
+    --amber-soft: #fff8e5;
+    --shadow: 0 2px 8px rgba(11, 42, 74, 0.07);
+    --radius: 4px;
+    --font: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+
+  /* ---------------------------------------------------------------- top bar */
+  .topbar {
+    height: 54px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand b { font-size: 17px; letter-spacing: .3px; }
+  .brand span {
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #9fd8ea;
+  }
+  .badge-proto {
+    border: 1px solid rgba(255,255,255,.32);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: #cfe9f2;
+    white-space: nowrap;
+  }
+  .spacer { flex: 1; }
+  .tbtn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,.24);
+    background: rgba(255,255,255,.1);
+    color: #fff;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .tbtn:hover { background: rgba(255,255,255,.2); }
+  .tbtn.quote {
+    background: var(--cyan-bright);
+    border-color: transparent;
+    color: #062a3a;
+    font-weight: 700;
+  }
+  .qcount {
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: #062a3a;
+    color: #fff;
+    font-size: 11px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0 4px;
+  }
+
+  /* ------------------------------------------------------------- breadcrumb */
+  .crumb {
+    height: 37px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .crumb button { color: var(--red); font-size: 12px; }
+  .crumb button:hover { text-decoration: underline; }
+  .crumb .sep { color: var(--muted-light); }
+  .crumb .here { color: var(--ink); font-weight: 700; }
+
+  /* ------------------------------------------------------------- workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 258px minmax(0, 1fr) 352px;
+    gap: 12px;
+    padding: 12px 14px 0;
+    align-items: start;
+  }
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: calc(100vh - 172px);
+    min-height: 520px;
+  }
+  .pane-h {
+    height: 34px;
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: var(--band);
+    border-bottom: 1px solid var(--line);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  .pane-meta {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: .06em;
+    color: var(--muted-light);
+    text-transform: none;
+  }
+  .pane-body { flex: 1; overflow: auto; }
+
+  /* ------------------------------------------------------------------ tree */
+  .tree-filter { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
+  .tree-filter input, .finder input {
+    width: 100%;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0 9px;
+    font-size: 12px;
+    background: #fcfdfe;
+  }
+  .tree-filter input:focus, .finder input:focus {
+    outline: 2px solid rgba(33, 182, 217, .35);
+    border-color: var(--cyan);
+    background: #fff;
+  }
+  .tree { padding: 8px 0 14px; }
+  .node {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .node:hover { background: #f4f8fb; }
+  .node .chev {
+    width: 12px; height: 12px; flex: 0 0 12px;
+    transition: transform .15s;
+    color: var(--muted-light);
+  }
+  .node.collapsed .chev { transform: rotate(-90deg); }
+  .node .ico {
+    width: 15px; height: 15px; flex: 0 0 15px;
+    color: var(--cyan);
+  }
+  .node.cat { font-weight: 700; color: var(--navy); padding-left: 8px; }
+  .node.cat .ico { color: var(--navy-600); }
+  .node.fam { padding-left: 22px; font-size: 12px; color: var(--navy-700); }
+  .node.fam .ico { color: var(--muted-light); }
+  .node.prod { padding-left: 40px; font-size: 12px; color: var(--muted); border-left: 2px solid transparent; }
+  .node.prod .dot { width: 5px; height: 5px; border-radius: 50%; background: #b6c8d6; flex: 0 0 5px; }
+  .node.prod.active {
+    background: var(--cyan-soft);
+    border-left-color: var(--cyan);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .node.prod.active .dot { background: var(--cyan); }
+  .node .count {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--muted-light);
+    font-weight: 400;
+  }
+  .tree-foot {
+    border-top: 1px solid var(--line-soft);
+    padding: 8px 12px 10px;
+    font-size: 10.5px;
+    color: var(--muted-light);
+    line-height: 1.45;
+  }
+  .tree-empty { padding: 18px 14px; font-size: 12px; color: var(--muted); }
+
+  /* ----------------------------------------------------------------- stage */
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    flex-wrap: wrap;
+  }
+  .stage-title h1 { margin: 0; font-size: 13.5px; color: var(--navy); letter-spacing: .1px; }
+  .stage-title p { margin: 1px 0 0; font-size: 10.5px; color: var(--muted-light); }
+  .tabs { display: flex; gap: 3px; margin-left: auto; background: var(--band); padding: 3px; border-radius: 4px; }
+  .tab {
+    height: 25px;
+    padding: 0 11px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tab:hover { color: var(--navy); }
+  .tab.on { background: #fff; color: var(--navy); font-weight: 700; box-shadow: 0 1px 3px rgba(11,42,74,.14); }
+  .tab em { font-style: normal; font-size: 9.5px; color: var(--muted-light); }
+  .zoom { display: flex; align-items: center; gap: 2px; }
+  .zoom button {
+    width: 30px; height: 25px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: 10.5px;
+    color: var(--muted);
+    background: #fff;
+  }
+  .zoom button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .canvas-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 40%, #ffffff 0%, #f7fafc 70%, #eef4f8 100%);
+    min-height: 260px;
+  }
+  .layer {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    transform-origin: center center;
+    transition: transform .18s ease;
+  }
+  .layer svg { display: block; width: 100%; height: auto; }
+
+  .hotspot {
+    position: absolute;
+    width: 25px; height: 25px;
+    padding: 0;
+    line-height: 1;
+    margin: -12.5px 0 0 -12.5px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    border: 2px solid #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 6px rgba(11,42,74,.35);
+    z-index: 3;
+    transition: transform .13s, background .13s;
+  }
+  .hotspot::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+  }
+  .hotspot:hover, .hotspot.sim-hover, .hotspot:focus-visible {
+    background: var(--cyan);
+    transform: scale(1.18);
+    outline: none;
+  }
+  .hotspot:hover::after, .hotspot.sim-hover::after {
+    border-color: rgba(33,182,217,.55);
+  }
+  .hotspot.sel {
+    background: var(--red);
+    box-shadow: 0 0 0 4px rgba(164,38,44,.22), 0 2px 8px rgba(11,42,74,.4);
+    transform: scale(1.12);
+  }
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    transform: translateX(-50%) translateY(3px);
+    background: var(--navy);
+    color: #fff;
+    border-radius: 3px;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s, transform .12s;
+    box-shadow: 0 6px 16px rgba(11,42,74,.25);
+    z-index: 6;
+  }
+  .tip b { display: block; font-size: 11.5px; font-weight: 700; }
+  .tip i { font-style: normal; color: #9fd8ea; font-size: 10px; }
+  .tip::after {
+    content: "";
+    position: absolute;
+    top: 100%; left: 50%;
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: var(--navy);
+  }
+  .hotspot:hover .tip, .hotspot.sim-hover .tip, .hotspot:focus-visible .tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .hotspot.tip-left .tip { left: auto; right: -8px; transform: translateY(3px); }
+  .hotspot.tip-left:hover .tip { transform: translateY(0); }
+  .hotspot.tip-left .tip::after { left: auto; right: 14px; margin-left: 0; }
+
+  .stage-foot {
+    border-top: 1px solid var(--line-soft);
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+    background: #fbfdff;
+  }
+  .sf-caption { display: flex; align-items: center; gap: 6px; }
+  .sf-caption .lamp { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+  .sf-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .finder { position: relative; }
+  .finder input { width: 208px; height: 27px; font-size: 11.5px; }
+  .finder .clear {
+    position: absolute; right: 3px; top: 3px;
+    width: 21px; height: 21px;
+    color: var(--muted-light);
+    font-size: 13px;
+  }
+  .view-hint {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--amber-soft);
+    border: 1px solid #f0dcae;
+    color: var(--amber);
+    border-radius: 3px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+  }
+  .view-hint button { color: var(--amber); text-decoration: underline; font-size: 10.5px; }
+
+  /* ---------------------------------------------------------------- detail */
+  .detail .pane-body { padding: 10px; }
+  .prod-brief {
+    border: 1px solid var(--line-soft);
+    background: #fbfdff;
+    border-radius: 3px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+  }
+  .prod-brief p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .prod-brief .kpis { display: flex; gap: 12px; margin-top: 7px; }
+  .prod-brief .kpi { font-size: 10px; color: var(--muted-light); }
+  .prod-brief .kpi b { display: block; font-size: 14px; color: var(--navy); line-height: 1.2; }
+
+  .asm {
+    display: flex;
+    gap: 9px;
+    padding: 9px;
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+    margin-bottom: 7px;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color .12s, background .12s;
+  }
+  .asm:hover { border-color: #b7cddd; background: #fbfdff; }
+  .asm.sel { border-color: var(--cyan); background: var(--cyan-soft); }
+  .asm .num {
+    flex: 0 0 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+  .asm.sel .num { background: var(--red); }
+  .asm-main { flex: 1; min-width: 0; }
+  .asm-name { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+  .asm-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .asm-meta {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 5px; font-size: 10px; color: var(--muted-light);
+  }
+  .asm-meta .sep2 { width: 3px; height: 3px; border-radius: 50%; background: #b6c8d6; }
+  .off-flag {
+    background: var(--amber-soft);
+    border: 1px solid #f0dcae;
+    color: var(--amber);
+    border-radius: 2px;
+    padding: 1px 4px;
+    font-size: 9.5px;
+  }
+  .asm .chev2 {
+    flex: 0 0 12px;
+    width: 12px; height: 12px;
+    align-self: flex-start;
+    color: var(--muted-light);
+    margin-top: 4px;
+    transition: transform .15s;
+    pointer-events: none;
+  }
+  .asm.sel .chev2 { transform: rotate(90deg); color: var(--cyan); }
+
+  .part-list { margin: 8px 0 2px 30px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .prow {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .prow:hover { background: #fff; }
+  .prow + .prow { border-top: 1px solid #f0f4f8; }
+  .prow .pn {
+    font-family: "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 10.5px;
+    color: var(--navy-700);
+    flex: 0 0 84px;
+    letter-spacing: -.2px;
+  }
+  .prow .pinfo { flex: 1; min-width: 0; }
+  .prow .pname { font-size: 11.5px; color: var(--ink); line-height: 1.3; }
+  .prow .pmeta { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+  .prow .price { font-size: 10.5px; color: var(--muted); }
+  .prow .add {
+    width: 21px; height: 21px; flex: 0 0 21px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--cyan);
+    font-size: 14px;
+    line-height: 1;
+    display: grid; place-items: center;
+    background: #fff;
+  }
+  .prow .add:hover { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+
+  .av { font-size: 9.5px; border-radius: 2px; padding: 1px 5px; border: 1px solid; white-space: nowrap; }
+  .av.in { color: var(--green); border-color: #b7ddc8; background: #f1faf4; }
+  .av.mto { color: var(--amber); border-color: #ecd9a8; background: var(--amber-soft); }
+  .av.eol { color: var(--muted); border-color: var(--line); background: #f4f7f9; }
+  .av.assumed { color: #7a4b8f; border-color: #dcc9e6; background: #f8f2fb; }
+
+  .detail-foot {
+    flex: 0 0 28px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--band);
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+  }
+  .detail-foot b { color: var(--navy-600); margin-left: 5px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+
+  .empty-state { text-align: center; padding: 26px 16px; color: var(--muted); }
+  .empty-state .glyph {
+    width: 38px; height: 38px; margin: 0 auto 10px;
+    border: 1px dashed #b6c8d6; border-radius: 50%;
+    display: grid; place-items: center; color: var(--muted-light);
+  }
+  .empty-state p { margin: 0 0 10px; font-size: 12px; }
+  .btn-sm {
+    height: 28px; padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #fff;
+    font-size: 11.5px;
+    color: var(--navy-600);
+  }
+  .btn-sm:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-primary {
+    height: 30px; padding: 0 12px;
+    background: var(--cyan); color: #fff;
+    border-radius: 3px; font-size: 12px; font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--cyan-bright); }
+
+  /* part detail */
+  .back {
+    font-size: 11px; color: var(--navy-600);
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-bottom: 10px;
+  }
+  .back:hover { color: var(--cyan); }
+  .pd-kicker { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-light); }
+  .pd-no-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+  .pd-no {
+    font-family: "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 19px; font-weight: 700; color: var(--navy);
+    letter-spacing: -.5px;
+  }
+  .copy {
+    height: 23px;
+    min-width: 24px;
+    padding: 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 10.5px;
+    white-space: nowrap;
+    background: #fff;
+  }
+  .copy:hover { border-color: var(--cyan); color: var(--cyan); }
+  .pd-name { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 7px; line-height: 1.35; }
+  .pd-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pd-desc { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 11px; }
+  .pd-block { border: 1px solid var(--line-soft); border-radius: 3px; margin-bottom: 10px; overflow: hidden; }
+  .pd-block h4 {
+    margin: 0; padding: 6px 9px;
+    background: #f7fafc;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+    font-weight: 700;
+  }
+  .pd-block dl { margin: 0; padding: 7px 9px; display: grid; grid-template-columns: 86px 1fr; gap: 4px 8px; }
+  .pd-block dt { font-size: 10.5px; color: var(--muted-light); }
+  .pd-block dd { margin: 0; font-size: 10.5px; color: var(--ink); }
+  .pd-block .compat { padding: 7px 9px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .pd-buy { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; }
+  .pd-price { font-size: 20px; font-weight: 700; color: var(--navy); }
+  .pd-price small { font-size: 10px; font-weight: 400; color: var(--muted-light); display: block; }
+  .pd-buy .btn-primary { margin-left: auto; }
+  .assume-note {
+    display: flex; gap: 7px;
+    background: #f8f2fb;
+    border: 1px solid #e2d3ea;
+    border-radius: 3px;
+    padding: 7px 9px;
+    font-size: 10.5px;
+    color: #6c4a7d;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .also { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+
+  /* ------------------------------------------------------------- flow bar */
+  .flow {
+    margin: 10px 14px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .flow-label {
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    white-space: nowrap;
+    padding-right: 4px;
+  }
+  .flowchip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line);
+    background: #fcfdfe;
+    border-radius: 3px;
+    height: 27px;
+    padding: 0 9px;
+    font-size: 11px;
+    color: var(--navy-700);
+    white-space: nowrap;
+  }
+  .flowchip:hover { border-color: var(--cyan); color: var(--cyan); background: #f6fcfe; }
+  .flowchip b {
+    font-size: 9px;
+    color: var(--muted-light);
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .farrow { color: #c2d1dd; font-size: 11px; }
+
+  /* ---------------------------------------------------------------- drawer */
+  .drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 396px;
+    max-width: 92vw;
+    background: #fff;
+    border-left: 1px solid var(--line);
+    box-shadow: -14px 0 40px rgba(11,42,74,.16);
+    transform: translateX(102%);
+    transition: transform .25s ease;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-h {
+    height: 46px; flex: 0 0 46px;
+    background: var(--navy);
+    color: #fff;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .drawer-h .pane-meta { color: #9fd8ea; }
+  .drawer-h .x { margin-left: auto; color: #cfe9f2; font-size: 17px; line-height: 1; padding: 4px; }
+  .drawer-b { flex: 1; overflow: auto; padding: 14px 16px 24px; }
+  .note-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  .note-item .n {
+    flex: 0 0 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--cyan-soft);
+    border: 1px solid #bfe3ee;
+    color: var(--cyan);
+    font-size: 10px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .note-item h4 { margin: 0 0 2px; font-size: 12px; color: var(--navy); }
+  .note-item p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .drawer-foot {
+    border-top: 1px solid var(--line-soft);
+    padding: 10px 16px 14px;
+    font-size: 10.5px;
+    color: var(--muted-light);
+    line-height: 1.5;
+    background: #fbfdff;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 82px;
+    transform: translate(-50%, 12px);
+    background: var(--navy);
+    color: #fff;
+    font-size: 11.5px;
+    padding: 9px 14px;
+    border-radius: 4px;
+    box-shadow: 0 10px 26px rgba(11,42,74,.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+    z-index: 90;
+    max-width: 80vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ----------------------------------------------------------- responsive */
+  @media (max-width: 1240px) {
+    .workspace { grid-template-columns: 226px minmax(0, 1fr) 322px; }
+    .stage-title p { display: none; }
+  }
+  @media (max-width: 1100px) {
+    .workspace { grid-template-columns: minmax(0, 1fr) 330px; }
+    .pane.tree { grid-column: 1 / -1; height: auto; min-height: 0; }
+    .pane.tree .pane-body { max-height: 156px; }
+    .pane.stage, .pane.detail { height: calc(100vh - 210px); }
+  }
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .pane.stage, .pane.detail { height: auto; }
+    .canvas-wrap { min-height: 300px; }
+    .pane.detail { max-height: 620px; }
+    .brand span { display: none; }
+    .stage-bar { gap: 8px; }
+    .tabs { margin-left: 0; order: 3; width: 100%; }
+    .zoom { order: 2; margin-left: auto; }
+  }
+  @media (max-width: 560px) {
+    .badge-proto { display: none; }
+    .tbtn { padding: 0 8px; font-size: 11px; }
+    .search-band { display: none; }
+    .finder input { width: 150px; }
+    .hotspot {
+      width: 21px; height: 21px;
+      margin: -10.5px 0 0 -10.5px;
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><b>Waters</b><span>Graphical Parts Locator</span></div>
+  <span class="badge-proto">交互原型 · 非官方</span>
+  <div class="spacer"></div>
+  <button class="tbtn" data-action="notes">设计标注</button>
+  <button class="tbtn" data-action="reset">重置演示</button>
+  <button class="tbtn quote" data-action="quote">询价单 <span class="qcount" id="qcount">0</span></button>
+</header>
+
+<nav class="crumb" id="crumb"></nav>
+
+<main class="workspace">
+  <aside class="pane tree">
+    <div class="pane-h">产品层级<span class="pane-meta">Product Hierarchy</span></div>
+    <div class="tree-filter"><input id="treeQuery" type="search" placeholder="筛选分类 / 家族 / 机型" /></div>
+    <div class="pane-body"><div class="tree" id="tree"></div></div>
+    <div class="tree-foot">原型覆盖 2 个分类 · 3 个机型；层级节点、装配件与料号均为演示数据。</div>
+  </aside>
+
+  <section class="pane stage">
+    <div class="stage-bar">
+      <div class="stage-title">
+        <h1 id="stageTitle">—</h1>
+        <p id="stageSub"></p>
+      </div>
+      <div class="tabs" id="viewTabs"></div>
+      <div class="zoom" id="zoom"></div>
+    </div>
+    <div class="canvas-wrap">
+      <div class="layer" id="layer"></div>
+    </div>
+    <div class="stage-foot">
+      <div class="sf-caption" id="stageCaption"></div>
+      <div class="sf-tools">
+        <div class="finder">
+          <input id="finder" type="search" placeholder="在仪器内检索装配件 / 料号" />
+          <button class="clear" data-action="clear" title="清除" style="display:none" id="finderClear">×</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="pane detail">
+    <div class="pane-h" id="detailHead">子部件视图<span class="pane-meta">Subcomponents View</span></div>
+    <div class="pane-body" id="detail"></div>
+    <div class="detail-foot" id="detailFoot">Primary Window<b>Graphical Navigator</b></div>
+  </aside>
+</main>
+
+<div class="flow" id="flow">
+  <span class="flow-label">交互状态</span>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-h">
+    <span>设计标注</span><span class="pane-meta">Interaction Notes</span>
+    <button class="x" data-action="notes" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-b" id="notesBody"></div>
+  <div class="drawer-foot">
+    依据 Waters 已退役 GPL 的页面痕迹（Graphical Navigator View / Subcomponents View / Available to Order View、
+    PM Kit / Lamp 等标签）还原交互结构。料号、价格、库存均为演示数据，推断项以「假设」标记。
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================================================================== data */
+const PARTS = {
+  "700002595": { name: "Plunger Housing Assembly", cat: "泵头与柱塞", price: 1240, av: "in",
+    desc: "容纳蓝宝石柱塞与高压密封的泵头壳体总成，是 QSM 流量精度的核心机械部件。", specs: [["材质", "PEEK / 不锈钢"], ["通道数", "2"]] },
+  "700002600": { name: "Sapphire Plunger", cat: "泵头与柱塞", price: 480, av: "in",
+    desc: "蓝宝石柱塞，配合高压密封实现无脉动溶剂输送。", specs: [["直径", "3.0 mm"], ["包装", "1 支"]] },
+  "700002599": { name: "High-Pressure Seal", cat: "密封件", price: 96, av: "in",
+    desc: "柱塞高压密封，建议与柱塞同期更换以避免微漏。", specs: [["耐压", "18,000 psi"], ["包装", "2/pk"]] },
+  "700002601": { name: "Support Plate", cat: "泵头与柱塞", price: 210, av: "in",
+    desc: "柱塞支撑板，用于保持柱塞同轴度。", specs: [["材质", "不锈钢"], ["包装", "1 件"]] },
+  "WAT076152": { name: "Seal Insertion Tool", cat: "工具", price: 145, av: "in",
+    desc: "高压密封压装工具，避免安装时损伤密封唇口。", specs: [["适用", "ACQUITY 泵头"], ["包装", "1 套"]] },
+  "700005164": { name: "Inlet Check Valve Cartridge", cat: "单向阀", price: 320, av: "in",
+    desc: "入口单向阀芯，防止高压回流。", specs: [["开启压力", "≈ 2 psi"], ["包装", "1 件"]] },
+  "700003755": { name: "Outlet Check Valve Cartridge", cat: "单向阀", price: 320, av: "in",
+    desc: "出口单向阀芯，与入口阀成对维护。", specs: [["开启压力", "≈ 2 psi"], ["包装", "1 件"]] },
+  "700002597": { name: "Seal Wash Housing", cat: "密封件", price: 410, av: "in",
+    desc: "柱塞后侧密封清洗腔体，冲洗缓冲盐结晶。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
+  "700002598": { name: "Seal Wash Seal Kit", cat: "密封件", price: 128, av: "in",
+    desc: "密封清洗腔密封件套件。", specs: [["包装", "4/pk"], ["材质", "PTFE"]] },
+  "700006048": { name: "Seal Wash Tubing Assembly", cat: "管路与接头", price: 76, av: "in",
+    desc: "密封清洗进出液管路总成。", specs: [["长度", "1.2 m"], ["包装", "1 套"]] },
+  "700005119": { name: "Static Mixer", cat: "混合器", price: 690, av: "in",
+    desc: "高压静态混合器，完成四元梯度的延迟体积匹配。", specs: [["容积", "≈ 70 µL"], ["耐压", "18,000 psi"]] },
+  "430002387": { name: "GPV-to-Mixer Tube, 1", cat: "管路与接头", price: 58, av: "in",
+    desc: "GPV 至混合器的 1 号管路，按颜色标记识别。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
+  "430002388": { name: "GPV-to-Mixer Tube, 2", cat: "管路与接头", price: 58, av: "in",
+    desc: "GPV 至混合器的 2 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
+  "430002390": { name: "GPV-to-Mixer Tube, 3", cat: "管路与接头", price: 58, av: "in",
+    desc: "GPV 至混合器的 3 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
+  "430002400": { name: "GPV-to-Mixer Tube, 4", cat: "管路与接头", price: 58, av: "in",
+    desc: "GPV 至混合器的 4 号管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
+  "700005165": { name: "i2V Injector Valve Cartridge", cat: "阀", price: 1480, av: "mto",
+    desc: "i2V 进样阀芯，集成进样与旁路切换。", specs: [["耐压", "18,000 psi"], ["切换时间", "< 100 ms"]] },
+  "700002660": { name: "Vent Valve Assembly", cat: "阀", price: 540, av: "in",
+    desc: "排气阀总成，用于流路排气与泄压。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
+  "430002316": { name: "i2V Tubing Kit", cat: "管路与接头", price: 190, av: "in",
+    desc: "i2V 阀周边管路套件。", specs: [["包装", "1 套"], ["材质", "PEEK"]] },
+  "700005173": { name: "GPV Cartridge", cat: "阀", price: 620, av: "in",
+    desc: "梯度比例阀芯，四通道独立计量。", specs: [["通道", "4"], ["包装", "1 件"]] },
+  "700005167": { name: "GPV Filter", cat: "过滤器", price: 44, av: "in",
+    desc: "溶剂入口过滤芯，防止颗粒进入 GPV。", specs: [["孔径", "10 µm"], ["包装", "1 件"]] },
+  "430002208": { name: "Degasser-to-GPV Line", cat: "管路与接头", price: 92, av: "in",
+    desc: "脱气机至 GPV 的溶剂管路。", specs: [["长度", "0.9 m"], ["包装", "1 根"]] },
+  "700003102": { name: "Solvent Line Marker Kit", cat: "工具", price: 38, av: "in",
+    desc: "溶剂管路标识套件，避免维护后接错通道。", specs: [["包装", "1 套"], ["颜色", "4 色"]] },
+  "700009953": { name: "Degasser Vacuum Chamber", cat: "脱气模块", price: 780, av: "mto", assumed: true,
+    desc: "在线真空脱气腔体。料号为演示占位值。", specs: [["通道", "4"], ["真空度", "≈ 0.8 bar"]] },
+  "430002389": { name: "Degasser Tube, 3", cat: "管路与接头", price: 58, av: "in",
+    desc: "脱气机 3 号通道管路。", specs: [["内径", "0.009 in"], ["包装", "1 根"]] },
+  "401000694": { name: "Door Air Filter", cat: "过滤", price: 52, av: "in",
+    desc: "门板进风滤网，建议每 6 个月检查。", specs: [["包装", "2/pk"], ["类型", "可清洗"]] },
+  "430002317": { name: "Vent Valve Tubing", cat: "管路与接头", price: 68, av: "in",
+    desc: "排气阀至废液口的管路。", specs: [["长度", "0.8 m"], ["包装", "1 根"]] },
+  "430002319": { name: "Transducer Tubing", cat: "管路与接头", price: 76, av: "in",
+    desc: "压力传感器连接管路。", specs: [["长度", "0.6 m"], ["包装", "1 根"]] },
+  "430002357": { name: "Waste Line Assembly", cat: "管路与接头", price: 210, av: "in",
+    desc: "废液管路总成，含防虹吸接头。", specs: [["长度", "2.0 m"], ["包装", "1 套"]] },
+  "700009951": { name: "Label Kit, QSM", cat: "文档与标签", price: 24, av: "in", assumed: true,
+    desc: "整机标识与警示标签套件。料号为演示占位值。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] },
+
+  "700011628": { name: "Flow-Through Needle", cat: "进样针", price: 890, av: "in",
+    desc: "流通式进样针，样品直接经针内腔进入阀。", specs: [["针容积", "15 µL"], ["材质", "不锈钢"]] },
+  "405008854": { name: "Needle Guide", cat: "进样针", price: 260, av: "in",
+    desc: "进样针导向套，保证穿刺同轴度。", specs: [["包装", "1 件"], ["材质", "PEEK"]] },
+  "405011492": { name: "Vespel Seat", cat: "密封件", price: 84, av: "in",
+    desc: "针座密封，磨损后表现为进样峰面积漂移。", specs: [["包装", "2/pk"], ["材质", "Vespel"]] },
+  "700005234": { name: "Seat Port", cat: "阀", price: 420, av: "in",
+    desc: "针座接口，与 Vespel 密封配合。", specs: [["接口", "1/4-28"], ["包装", "1 件"]] },
+  "700005236": { name: "Injection Valve Cartridge", cat: "阀", price: 1620, av: "mto",
+    desc: "高压进样阀芯，支持 FTN 进样。", specs: [["耐压", "18,000 psi"], ["端口", "6"]] },
+  "430002349": { name: "Valve Waste Tubing", cat: "管路与接头", price: 64, av: "in",
+    desc: "进样阀废液管路。", specs: [["长度", "0.7 m"], ["包装", "1 根"]] },
+  "700009961": { name: "Syringe Assembly, 100 µL", cat: "注射器", price: 720, av: "in", assumed: true,
+    desc: "计量注射器总成。料号为演示占位值。", specs: [["容积", "100 µL"], ["精度", "±1%"]] },
+  "430002351": { name: "Sample Loop, 15 µL", cat: "管路与接头", price: 180, av: "in",
+    desc: "定量环，决定进样体积上限。", specs: [["容积", "15 µL"], ["包装", "1 根"]] },
+  "700009962": { name: "Needle Wash Station", cat: "清洗站", price: 640, av: "mto", assumed: true,
+    desc: "针清洗站总成。料号为演示占位值。", specs: [["清洗液", "2 路"], ["包装", "1 套"]] },
+  "700009963": { name: "Sample Compartment Door", cat: "样品舱", price: 310, av: "in", assumed: true,
+    desc: "样品舱门总成。料号为演示占位值。", specs: [["包装", "1 件"], ["材质", "PC"]] },
+  "700009964": { name: "Vial Tray, 96-position", cat: "样品舱", price: 420, av: "in", assumed: true,
+    desc: "96 位样品盘。料号为演示占位值。", specs: [["容量", "96 × 2 mL"], ["包装", "1 件"]] },
+  "700009952": { name: "Label Kit, SM-FTN", cat: "文档与标签", price: 24, av: "in", assumed: true,
+    desc: "整机标识标签套件。料号为演示占位值。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] },
+
+  "201000281": { name: "PM Kit / Lamp, Long-life Deuterium", cat: "光源", price: 1850, av: "in",
+    desc: "长寿命氘灯预防性维护套件，含灯、密封与安装附件；原厂建议按使用小时数更换。",
+    specs: [["类型", "氘灯"], ["典型寿命", "2,000 h"]] },
+  "700009972": { name: "Lamp Power Supply", cat: "电源", price: 980, av: "mto", assumed: true,
+    desc: "灯电源模块。料号为演示占位值。", specs: [["输入", "100–240 V"], ["包装", "1 件"]] },
+  "205000399": { name: "Flow Cell, Analytical", cat: "流通池", price: 2240, av: "in",
+    desc: "分析型流通池，决定检测器线性范围与峰形；更换后需做波长与能量校验。",
+    specs: [["光程", "10 mm"], ["池体积", "8.4 µL"]] },
+  "700009973": { name: "Flow Cell Gasket Kit", cat: "密封件", price: 168, av: "in", assumed: true,
+    desc: "流通池密封垫套件。料号为演示占位值。", specs: [["包装", "2/pk"], ["材质", "PTFE"]] },
+  "700009976": { name: "Shutter Assembly", cat: "光路", price: 540, av: "in", assumed: true,
+    desc: "光路快门总成，用于暗电流校正。料号为演示占位值。", specs: [["响应", "< 50 ms"], ["包装", "1 件"]] },
+  "700009974": { name: "Mirror Assembly", cat: "光路", price: 1180, av: "mto", assumed: true,
+    desc: "光路反射镜组件。料号为演示占位值。", specs: [["镀层", "增强铝"], ["包装", "1 件"]] },
+  "700009975": { name: "Grating Assembly", cat: "光路", price: 2360, av: "mto", assumed: true,
+    desc: "光栅组件，决定波长范围。料号为演示占位值。", specs: [["刻线", "1200 g/mm"], ["包装", "1 件"]] },
+  "700009977": { name: "Lamp Access Cover", cat: "外壳", price: 74, av: "in", assumed: true,
+    desc: "灯室检修盖板。料号为演示占位值。", specs: [["包装", "1 件"], ["材质", "钣金"]] },
+  "201000193": { name: "Label Kit, 2998 PDA", cat: "文档与标签", price: 22, av: "in",
+    desc: "检测器标识与警示标签套件。", specs: [["包装", "1 套"], ["语言", "EN/CN"]] }
+};
+
+const PRODUCTS = {
+  qsm: {
+    id: "qsm",
+    name: "ACQUITY UPLC H-Class Plus Quaternary Solvent Manager",
+    short: "Quaternary Solvent Manager (QSM)",
+    treeName: "QSM 四元溶剂管理器",
+    family: "h-class",
+    familyName: "ACQUITY UPLC H-Class Plus",
+    category: "chrom",
+    categoryName: "色谱系统",
+    summary: "四元溶剂管理器：四通道脱气、梯度配比、高压混合与进样阀流路。",
+    kpis: [["装配件", "10"], ["零件", "25"], ["视图", "3"]],
+    views: [
+      { id: "interior", label: "Interior", caption: "前视图 — 门打开，流路暴露" },
+      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" },
+      { id: "rear", label: "Rear", caption: "后视图 — 管路与接口" }
+    ],
+    assemblies: [
+      { id: "pump-head", name: "Pump Head & Plungers", desc: "泵头、蓝宝石柱塞、高压密封与支撑板。", view: "interior",
+        parts: ["700002595", "700002600", "700002599", "700002601", "WAT076152"] },
+      { id: "check-valves", name: "Check Valves", desc: "入口与出口单向阀芯，控制溶剂单向流动。", view: "interior",
+        parts: ["700005164", "700003755"] },
+      { id: "seal-wash", name: "Seal Wash Housing", desc: "密封清洗腔体与密封件，冲洗柱塞后侧。", view: "interior",
+        parts: ["700002597", "700002598", "700006048", "700002601"] },
+      { id: "mixer", name: "Mixer Manifold", desc: "静态混合器与四条 GPV 至混合器管路。", view: "interior",
+        parts: ["700005119", "430002387", "430002388", "430002390", "430002400"] },
+      { id: "i2v", name: "i2V Valve", desc: "集成进样阀芯与排气阀组件。", view: "interior",
+        parts: ["700005165", "700002660", "430002316"] },
+      { id: "gpv", name: "GPV & Filters", desc: "梯度比例阀、溶剂过滤芯与标记套件。", view: "interior",
+        parts: ["700005173", "700005167", "430002208", "700003102"] },
+      { id: "degasser", name: "Degasser & Tubing", desc: "真空脱气腔体与溶剂管路。", view: "interior",
+        parts: ["700009953", "430002389", "430002208", "700003102"] },
+      { id: "air-filter", name: "Air Filter & Side Panel", desc: "门板进风滤网与侧板滤网。", view: "exterior",
+        parts: ["401000694", "700005167"] },
+      { id: "tubing", name: "Rear Tubing & Waste Lines", desc: "排气阀、传感器与废液管路。", view: "rear",
+        parts: ["430002317", "430002319", "430002357"] },
+      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
+        parts: ["700009951"] }
+    ],
+    spots: {
+      interior: [["pump-head", 40, 61], ["check-valves", 38, 75], ["seal-wash", 49, 61],
+                 ["mixer", 58, 48], ["i2v", 69, 65], ["gpv", 66, 31], ["degasser", 30, 50]],
+      exterior: [["air-filter", 73, 44], ["label", 39, 73]],
+      rear: [["tubing", 50, 50]]
+    }
+  },
+  sm: {
+    id: "sm",
+    name: "ACQUITY UPLC H-Class Plus Sample Manager — FTN",
+    short: "Sample Manager (SM-FTN)",
+    treeName: "SM-FTN 样品管理器",
+    family: "h-class",
+    familyName: "ACQUITY UPLC H-Class Plus",
+    category: "chrom",
+    categoryName: "色谱系统",
+    summary: "流通针式样品管理器：进样针、注射器、针清洗站与样品舱。",
+    kpis: [["装配件", "8"], ["零件", "18"], ["视图", "2"]],
+    views: [
+      { id: "interior", label: "Interior", caption: "前视图 — 门打开，样品舱与流路可见" },
+      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" }
+    ],
+    assemblies: [
+      { id: "needle-seat", name: "Needle & Seat", desc: "流通式进样针、导向套、针座与密封。", view: "interior",
+        parts: ["700011628", "405008854", "405011492", "700005234"] },
+      { id: "inject-valve", name: "Injection Valve", desc: "高压进样阀芯与废液管路。", view: "interior",
+        parts: ["700005236", "430002349"] },
+      { id: "syringe-loop", name: "Syringe & Sample Loop", desc: "计量注射器与 15 µL 定量环。", view: "interior",
+        parts: ["700009961", "430002351"] },
+      { id: "wash-station", name: "Needle Wash Station", desc: "针外壁与内壁清洗站。", view: "interior",
+        parts: ["700009962", "700005234"] },
+      { id: "sample-compartment", name: "Sample Compartment", desc: "样品舱门与 96 位样品盘。", view: "interior",
+        parts: ["700009963", "700009964"] },
+      { id: "tubing", name: "Tubing & Waste", desc: "阀后管路与废液管。", view: "interior",
+        parts: ["430002317", "430002357"] },
+      { id: "air-filter", name: "Air Filter", desc: "门板进风滤网。", view: "exterior",
+        parts: ["401000694", "700005167"] },
+      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
+        parts: ["700009952"] }
+    ],
+    spots: {
+      interior: [["needle-seat", 35, 34], ["inject-valve", 60, 43], ["syringe-loop", 70, 50],
+                 ["wash-station", 50, 65], ["sample-compartment", 34, 69], ["tubing", 68, 76]],
+      exterior: [["air-filter", 73, 38], ["label", 39, 73]]
+    }
+  },
+  pda: {
+    id: "pda",
+    name: "ACQUITY UPLC PDA Detector — 2998",
+    short: "2998 Photodiode Array Detector",
+    treeName: "2998 PDA 检测器",
+    family: "pda-family",
+    familyName: "ACQUITY UPLC PDA Detector",
+    category: "detector",
+    categoryName: "检测器",
+    summary: "二极管阵列检测器：氘灯、光路、快门与分析型流通池。",
+    kpis: [["装配件", "6"], ["零件", "9"], ["视图", "2"]],
+    views: [
+      { id: "interior", label: "Interior", caption: "前视图 — 灯室与光路暴露" },
+      { id: "exterior", label: "Exterior", caption: "前视图 — 门关闭" }
+    ],
+    assemblies: [
+      { id: "lamp", name: "PM Kit / Lamp", desc: "长寿命氘灯预防性维护套件；原工具中的经典定位入口。", view: "interior",
+        parts: ["201000281", "700009972"] },
+      { id: "flow-cell", name: "Flow Cell", desc: "分析型流通池与密封垫；更换后需做能量校验。", view: "interior",
+        parts: ["205000399", "700009973"] },
+      { id: "shutter", name: "Shutter", desc: "光路快门，用于暗电流校正。", view: "interior",
+        parts: ["700009976"] },
+      { id: "optics", name: "Optics Bench", desc: "反射镜与光栅组件。", view: "interior",
+        parts: ["700009974", "700009975"] },
+      { id: "cover", name: "Lamp Access Cover", desc: "灯室检修盖板。", view: "exterior",
+        parts: ["700009977"] },
+      { id: "label", name: "Labels & Documentation", desc: "整机标识与警示标签。", view: "exterior",
+        parts: ["201000193"] }
+    ],
+    spots: {
+      interior: [["lamp", 32, 48], ["flow-cell", 45, 48], ["shutter", 51, 46], ["optics", 62, 46]],
+      exterior: [["cover", 73, 45], ["label", 39, 73]]
+    }
+  }
+};
+
+const CATEGORIES = [
+  { id: "chrom", name: "色谱系统", en: "Chromatography Systems", families: [
+    { id: "h-class", name: "ACQUITY UPLC H-Class Plus", products: ["qsm", "sm"] }
+  ]},
+  { id: "detector", name: "检测器", en: "Detectors", families: [
+    { id: "pda-family", name: "ACQUITY UPLC PDA Detector", products: ["pda"] }
+  ]}
+];
+
+/* part -> where used */
+const USAGE = {};
+Object.values(PRODUCTS).forEach(p => p.assemblies.forEach(a => a.parts.forEach(no => {
+  (USAGE[no] = USAGE[no] || []).push({ product: p, assembly: a });
+})));
+
+const AVAIL = {
+  in: { label: "现货", cls: "in" },
+  mto: { label: "按单生产", cls: "mto" },
+  eol: { label: "已停产", cls: "eol" }
+};
+
+/* ==================================================================== state */
+const state = {
+  productId: "qsm",
+  viewId: "interior",
+  assemblyId: null,
+  partNo: null,
+  zoom: 100,
+  query: "",
+  treeQuery: "",
+  notes: false,
+  quote: 0
+};
+const collapsed = new Set();
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const product = () => PRODUCTS[state.productId];
+const currentView = () => product().views.find(v => v.id === state.viewId) || product().views[0];
+const assembleNo = id => product().assemblies.findIndex(a => a.id === id) + 1;
+const part = no => PARTS[no] || { name: no, cat: "—", price: null, av: "eol", desc: "演示数据缺失。" };
+const money = v => v == null ? "询价" : "US$ " + v.toLocaleString("en-US");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* ================================================================== scenes */
+/* visible crop of the 720×420 drawing area */
+const VB = { x: 44, y: 16, w: 552, h: 372 };
+
+function svgWrap(inner) {
+  return '<svg viewBox="44 16 552 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="仪器图形定位示意图">' +
+    '<defs>' +
+      '<linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#dae5ee"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="doorG" x1="0" y1="1" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#eef4f9"/><stop offset="1" stop-color="#dbe7f1"/>' +
+      '</linearGradient>' +
+      '<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">' +
+        '<path d="M20 0H0v20" fill="none" stroke="#e8eff5" stroke-width="1"/>' +
+      '</pattern>' +
+      '<pattern id="grille" width="7" height="7" patternUnits="userSpaceOnUse">' +
+        '<circle cx="3.5" cy="3.5" r="1.4" fill="#9db3c6"/>' +
+      '</pattern>' +
+      '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%">' +
+        '<feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0b2a4a" flood-opacity=".12"/>' +
+      '</filter>' +
+    '</defs>' +
+    '<rect x="44" y="16" width="552" height="372" fill="#ffffff"/>' +
+    '<rect x="44" y="16" width="552" height="372" fill="url(#grid)" opacity=".5"/>' +
+    inner + '</svg>';
+}
+
+function bodyShell(label) {
+  return '<ellipse cx="360" cy="374" rx="212" ry="11" fill="#0b2a4a" opacity=".08"/>' +
+    '<rect x="150" y="38" width="420" height="318" rx="10" fill="url(#bodyG)" stroke="#9db3c6" stroke-width="1.5"/>' +
+    '<path d="M150 48a10 10 0 0 1 10-10h400a10 10 0 0 1 10 10v22H150z" fill="#0b2a4a"/>' +
+    '<text x="170" y="59" font-size="13" font-weight="700" fill="#ffffff">Waters</text>' +
+    '<text x="548" y="58" font-size="8" fill="#9fd8ea" text-anchor="end" letter-spacing="1">' + label + '</text>';
+}
+
+function openDoor() {
+  return '<g filter="url(#soft)">' +
+    '<path d="M62 74 L152 96 L152 330 L62 308 Z" fill="url(#doorG)" stroke="#a8bccd"/>' +
+    '<rect x="145" y="150" width="7" height="72" rx="3" fill="#b6c8d6"/>' +
+    '<text x="103" y="202" font-size="8.5" fill="#7c8fa1" text-anchor="middle" transform="rotate(-90 103 202)">DOOR OPEN</text>' +
+  '</g>';
+}
+
+function interiorShell() {
+  return '<rect x="170" y="86" width="380" height="248" rx="4" fill="#f8fbfd" stroke="#bccddb"/>';
+}
+
+function exteriorShell() {
+  return '<rect x="170" y="86" width="380" height="248" rx="4" fill="#f4f9fc" stroke="#bccddb"/>' +
+    '<rect x="180" y="96" width="360" height="228" rx="3" fill="url(#doorG)" stroke="#c3d3e0"/>' +
+    '<rect x="196" y="118" width="146" height="8" rx="4" fill="#dfe9f1"/>' +
+    '<rect x="480" y="112" width="8" height="70" rx="4" fill="#b6c8d6"/>' +
+    '<rect x="504" y="166" width="44" height="52" rx="2" fill="#fff" stroke="#a8bccd"/>' +
+    '<rect x="506" y="168" width="40" height="48" rx="2" fill="url(#grille)"/>' +
+    '<rect x="196" y="292" width="112" height="30" rx="2" fill="#fff" stroke="#c3d3e0"/>' +
+    '<text x="252" y="311" font-size="9" font-weight="700" fill="#0b2a4a" text-anchor="middle" letter-spacing="1">ACQUITY</text>';
+}
+
+const SCENES = {
+  qsm: {
+    interior: svgWrap(
+      openDoor() + bodyShell("ACQUITY UPLC H-CLASS") + interiorShell() +
+      /* degasser */
+      '<rect x="184" y="150" width="62" height="150" rx="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<rect x="192" y="160" width="46" height="130" rx="4" fill="#fff" stroke="#cfe2ea"/>' +
+      '<path d="M198 176h34M198 194h34M198 212h34" stroke="#dbeaf1"/>' +
+      '<text x="215" y="312" font-size="8.5" fill="#5e7183" text-anchor="middle">Degasser</text>' +
+      /* gpv */
+      '<rect x="430" y="100" width="108" height="44" rx="4" fill="#fff" stroke="#8fa6b9"/>' +
+      '<text x="484" y="119" font-size="9" fill="#162b3d" text-anchor="middle">GPV</text>' +
+      '<text x="484" y="131" font-size="7.5" fill="#7c8fa1" text-anchor="middle">4-channel</text>' +
+      /* solvent lines */
+      '<path d="M246 168 C 330 168 366 136 430 122" fill="none" stroke="#21b6d9" stroke-width="2"/>' +
+      '<path d="M246 186 C 336 186 372 142 430 136" fill="none" stroke="#0b88b0" stroke-width="1.6"/>' +
+      '<path d="M246 204 C 340 204 380 152 430 148" fill="none" stroke="#7fb6c9" stroke-width="1.4"/>' +
+      /* pump head */
+      '<rect x="250" y="204" width="76" height="96" rx="5" fill="#e4edf4" stroke="#8fa6b9"/>' +
+      '<rect x="258" y="212" width="24" height="46" rx="3" fill="#c9d9e5" stroke="#8fa6b9"/>' +
+      '<rect x="292" y="212" width="24" height="46" rx="3" fill="#c9d9e5" stroke="#8fa6b9"/>' +
+      '<path d="M270 260v22M304 260v22" stroke="#8fa6b9" stroke-width="3"/>' +
+      '<text x="288" y="297" font-size="7.5" fill="#5e7183" text-anchor="middle">Pump head</text>' +
+      /* check valves */
+      '<rect x="258" y="308" width="26" height="18" rx="2" fill="#fff" stroke="#8fa6b9"/>' +
+      '<rect x="292" y="308" width="26" height="18" rx="2" fill="#fff" stroke="#8fa6b9"/>' +
+      '<text x="288" y="340" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Check valves</text>' +
+      /* seal wash */
+      '<rect x="338" y="220" width="52" height="76" rx="4" fill="#f0f6fa" stroke="#8fa6b9"/>' +
+      '<path d="M344 240h40M344 258h40M344 276h40" stroke="#c3d6e3"/>' +
+      '<text x="364" y="310" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Seal wash</text>' +
+      /* mixer */
+      '<circle cx="416" cy="196" r="24" fill="none" stroke="#0b88b0" stroke-dasharray="4 4"/>' +
+      '<path d="M416 176c12 0 20 9 20 20s-9 20-20 20-20-9-20-20 8-20 20-20" fill="none" stroke="#21b6d9" stroke-width="1.6"/>' +
+      '<text x="416" y="238" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Mixer</text>' +
+      /* i2v */
+      '<rect x="470" y="240" width="58" height="66" rx="4" fill="#e4edf4" stroke="#8fa6b9"/>' +
+      '<circle cx="499" cy="272" r="12" fill="#fff" stroke="#8fa6b9"/>' +
+      '<text x="499" y="322" font-size="7.5" fill="#7c8fa1" text-anchor="middle">i2V</text>'
+    ),
+    exterior: svgWrap(bodyShell("ACQUITY UPLC H-CLASS") + exteriorShell()),
+    rear: svgWrap(
+      bodyShell("ACQUITY UPLC H-CLASS") +
+      '<rect x="170" y="86" width="380" height="248" rx="4" fill="#eef3f7" stroke="#bccddb"/>' +
+      '<rect x="196" y="120" width="72" height="46" rx="3" fill="#fff" stroke="#a8bccd"/>' +
+      '<text x="232" y="148" font-size="7.5" fill="#5e7183" text-anchor="middle">POWER</text>' +
+      '<circle cx="214" cy="200" r="9" fill="#dfe9f1" stroke="#a8bccd"/>' +
+      '<circle cx="242" cy="200" r="9" fill="#dfe9f1" stroke="#a8bccd"/>' +
+      '<text x="228" y="224" font-size="7" fill="#7c8fa1" text-anchor="middle">ETHERNET</text>' +
+      '<path d="M300 300 C 300 250 340 240 360 240 C 380 240 420 250 420 300" fill="none" stroke="#0b88b0" stroke-width="2.4"/>' +
+      '<path d="M300 316 C 300 264 340 254 360 254 C 380 254 420 264 420 316" fill="none" stroke="#21b6d9" stroke-width="2"/>' +
+      '<path d="M300 332 C 300 278 340 268 360 268 C 380 268 420 278 420 332" fill="none" stroke="#7fb6c9" stroke-width="1.6"/>' +
+      '<text x="492" y="196" font-size="8" fill="#5e7183" text-anchor="middle">WASTE</text>' +
+      '<text x="492" y="216" font-size="8" fill="#5e7183" text-anchor="middle">VENT</text>' +
+      '<rect x="470" y="180" width="44" height="14" rx="2" fill="#fff" stroke="#a8bccd"/>' +
+      '<rect x="470" y="204" width="44" height="14" rx="2" fill="#fff" stroke="#a8bccd"/>'
+    )
+  },
+  sm: {
+    interior: svgWrap(
+      openDoor() + bodyShell("ACQUITY UPLC H-CLASS") + interiorShell() +
+      /* needle arm */
+      '<rect x="228" y="96" width="18" height="86" rx="3" fill="#c9d9e5" stroke="#8fa6b9"/>' +
+      '<rect x="226" y="150" width="62" height="26" rx="3" fill="#e4edf4" stroke="#8fa6b9"/>' +
+      '<path d="M286 176 v22" stroke="#8fa6b9" stroke-width="2"/>' +
+      '<path d="M282 198 h10 l-3 14 h-4 z" fill="#0b2a4a"/>' +
+      '<text x="258" y="94" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Needle</text>' +
+      /* injection valve */
+      '<circle cx="431" cy="180" r="30" fill="#fff" stroke="#8fa6b9"/>' +
+      '<circle cx="431" cy="180" r="18" fill="#e4edf4" stroke="#a8bccd" stroke-dasharray="3 3"/>' +
+      '<circle cx="431" cy="180" r="5" fill="#123c63"/>' +
+      '<text x="431" y="146" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Injection valve</text>' +
+      /* syringe */
+      '<rect x="484" y="170" width="36" height="76" rx="4" fill="#f0f6fa" stroke="#8fa6b9"/>' +
+      '<rect x="492" y="178" width="20" height="40" rx="2" fill="#fff" stroke="#c3d6e3"/>' +
+      '<path d="M502 218 v16" stroke="#8fa6b9" stroke-width="3"/>' +
+      '<text x="502" y="262" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Syringe</text>' +
+      /* wash station */
+      '<rect x="330" y="240" width="66" height="56" rx="4" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<path d="M340 258h46M340 274h46" stroke="#bfe3ee"/>' +
+      '<text x="363" y="312" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Wash station</text>' +
+      /* sample compartment */
+      '<rect x="190" y="250" width="110" height="84" rx="4" fill="#f8fbfd" stroke="#8fa6b9"/>' +
+      '<circle cx="212" cy="274" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="234" cy="274" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="256" cy="274" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="278" cy="274" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="212" cy="298" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="234" cy="298" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="256" cy="298" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<circle cx="278" cy="298" r="6" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<text x="245" y="330" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Sample compartment</text>' +
+      /* tubing */
+      '<path d="M446 214 C 480 236 470 282 500 300" fill="none" stroke="#0b88b0" stroke-width="2"/>' +
+      '<path d="M446 224 C 486 246 478 292 512 308" fill="none" stroke="#21b6d9" stroke-width="1.6"/>' +
+      '<text x="492" y="340" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Tubing</text>' +
+      '<path d="M292 192 C 340 200 380 196 401 186" fill="none" stroke="#8fa6b9" stroke-width="1.6" stroke-dasharray="4 3"/>'
+    ),
+    exterior: svgWrap(bodyShell("ACQUITY UPLC H-CLASS") + exteriorShell())
+  },
+  pda: {
+    interior: svgWrap(
+      openDoor() + bodyShell("ACQUITY UPLC PDA") + interiorShell() +
+      /* lamp housing */
+      '<rect x="196" y="150" width="72" height="100" rx="5" fill="#e4edf4" stroke="#8fa6b9"/>' +
+      '<rect x="208" y="166" width="48" height="34" rx="3" fill="#fff" stroke="#a8bccd"/>' +
+      '<path d="M212 232 h40" stroke="#c3d6e3"/>' +
+      '<text x="232" y="266" font-size="7.5" fill="#5e7183" text-anchor="middle">Deuterium lamp</text>' +
+      /* light path */
+      '<path d="M268 196 L 356 196 L 392 196" fill="none" stroke="#e0a02a" stroke-width="1.6" stroke-dasharray="5 4"/>' +
+      /* shutter */
+      '<rect x="356" y="170" width="28" height="44" rx="3" fill="#fff" stroke="#8fa6b9"/>' +
+      '<path d="M362 178 v28" stroke="#0b88b0" stroke-width="3"/>' +
+      '<text x="370" y="160" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Shutter</text>' +
+      /* flow cell */
+      '<rect x="300" y="166" width="48" height="72" rx="4" fill="#e7f6fb" stroke="#7fb6c9"/>' +
+      '<path d="M312 178 v48 M336 178 v48" stroke="#bfe3ee" stroke-width="6"/>' +
+      '<text x="324" y="256" font-size="7.5" fill="#7c8fa1" text-anchor="middle">Flow cell</text>' +
+      /* optics */
+      '<rect x="392" y="140" width="108" height="110" rx="5" fill="#f0f6fa" stroke="#8fa6b9"/>' +
+      '<path d="M410 230 L 440 160 L 470 230 Z" fill="none" stroke="#8fa6b9" stroke-dasharray="3 3"/>' +
+      '<circle cx="440" cy="196" r="9" fill="#fff" stroke="#0b88b0"/>' +
+      '<text x="446" y="268" font-size="7.5" fill="#5e7183" text-anchor="middle">Optics bench</text>' +
+      '<text x="474" y="196" font-size="7" fill="#7c8fa1">Grating</text>' +
+      '<text x="402" y="256" font-size="7" fill="#7c8fa1">Mirror</text>'
+    ),
+    exterior: svgWrap(
+      bodyShell("ACQUITY UPLC PDA") +
+      exteriorShell() +
+      '<text x="526" y="248" font-size="7" fill="#7c8fa1" text-anchor="middle">LAMP</text>'
+    )
+  }
+};
+
+/* ================================================================ rendering */
+function renderTree() {
+  const q = state.treeQuery.trim().toLowerCase();
+  let html = "";
+  CATEGORIES.forEach(cat => {
+    const fams = cat.families.filter(f => {
+      if (!q) return true;
+      if (cat.name.toLowerCase().includes(q) || f.name.toLowerCase().includes(q)) return true;
+      return f.products.some(pid => PRODUCTS[pid].name.toLowerCase().includes(q));
+    });
+    if (!fams.length) return;
+    const isCatOpen = !collapsed.has(cat.id);
+    html += '<button class="node cat ' + (isCatOpen ? "" : "collapsed") + '" data-action="cat" data-id="' + cat.id + '">' +
+      chevron() + folderIcon() + '<span>' + cat.name + '</span>' +
+      '<span class="count">' + fams.length + '</span></button>';
+    if (!isCatOpen) return;
+    fams.forEach(fam => {
+      const isFamOpen = !collapsed.has(fam.id);
+      html += '<button class="node fam ' + (isFamOpen ? "" : "collapsed") + '" data-action="cat" data-id="' + fam.id + '">' +
+        chevron() + boxIcon() + '<span>' + fam.name + '</span>' +
+        '<span class="count">' + fam.products.length + '</span></button>';
+      if (!isFamOpen) return;
+      fam.products.forEach(pid => {
+        const p = PRODUCTS[pid];
+        html += '<button class="node prod ' + (pid === state.productId ? "active" : "") + '" data-action="prod" data-id="' + pid + '">' +
+          '<span class="dot"></span><span>' + p.treeName + '</span>' +
+          '<span class="count">' + p.assemblies.length + '</span></button>';
+      });
+    });
+  });
+  $("#tree").innerHTML = html || '<div class="tree-empty">没有匹配的层级节点。<br>尝试输入「检测器」或「QSM」。</div>';
+}
+
+function chevron() {
+  return '<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+}
+function folderIcon() {
+  return '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.8 3.6h4l1.2 1.5h7.2v7.4H1.8z"/></svg>';
+}
+function boxIcon() {
+  return '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.4" y="3" width="11.2" height="10" rx="1"/><path d="M2.4 6.2h11.2M6 6.2V13"/></svg>';
+}
+
+function renderCrumb() {
+  const p = product();
+  $("#crumb").innerHTML =
+    '<button data-action="home">GPL Home Page</button><span class="sep">›</span>' +
+    '<button data-action="cat-jump" data-id="' + p.category + '">' + p.categoryName + '</button><span class="sep">›</span>' +
+    '<button data-action="fam-jump">' + p.familyName + '</button><span class="sep">›</span>' +
+    '<span class="here">' + p.name + '</span>';
+}
+
+function renderStage() {
+  const p = product();
+  $("#stageTitle").textContent = p.name;
+  $("#stageSub").textContent = p.summary;
+
+  $("#viewTabs").innerHTML = p.views.map(v => {
+    const n = p.spots[v.id] ? p.spots[v.id].length : 0;
+    return '<button class="tab ' + (v.id === state.viewId ? "on" : "") + '" data-action="view" data-id="' + v.id + '">' +
+      v.label + ' <em>' + n + '</em></button>';
+  }).join("");
+
+  $("#zoom").innerHTML = [100, 125, 150].map(z =>
+    '<button class="' + (state.zoom === z ? "on" : "") + '" data-action="zoom" data-z="' + z + '">' + z + '%</button>'
+  ).join("");
+
+  const spots = p.spots[state.viewId] || [];
+  const hotspots = spots.map(pair => {
+    const id = pair[0];
+    const a = p.assemblies.find(x => x.id === id);
+    if (!a) return "";
+    const n = assembleNo(id);
+    const sel = state.assemblyId === id ? " sel" : "";
+    /* spot coordinates are expressed on the full 720×420 drawing area */
+    const left = ((pair[1] / 100 * 720) - VB.x) / VB.w * 100;
+    const top = ((pair[2] / 100 * 420) - VB.y) / VB.h * 100;
+    const right = left > 64 ? " tip-left" : "";
+    return '<button class="hotspot' + sel + right + '" style="left:' + left.toFixed(2) + '%;top:' + top.toFixed(2) + '%" ' +
+      'data-action="asm" data-id="' + id + '" aria-label="' + esc(a.name) + '，' + a.parts.length + ' 个零件">' + n +
+      '<span class="tip"><b>' + esc(a.name) + '</b><i>No. ' + n + ' · ' + a.parts.length + ' 个零件 · 点击定位</i></span></button>';
+  }).join("");
+
+  $("#layer").innerHTML = SCENES[p.id][state.viewId] + hotspots;
+  applyZoom();
+  renderCaption();
+}
+
+function renderCaption() {
+  const p = product();
+  const v = currentView();
+  let html = '<span class="lamp"></span><span>' + v.caption + '</span>';
+  if (state.assemblyId) {
+    const a = p.assemblies.find(x => x.id === state.assemblyId);
+    if (a && a.view !== state.viewId) {
+      html += '<span class="view-hint">已选 No.' + assembleNo(a.id) + ' ' + esc(a.name) +
+        '，当前视图不可见 <button data-action="view" data-id="' + a.view + '">切换视图</button></span>';
+    } else if (a) {
+      html += '<span class="view-hint" style="background:var(--cyan-soft);border-color:#bfe3ee;color:var(--cyan)">当前定位：No.' +
+        assembleNo(a.id) + ' ' + esc(a.name) + '</span>';
+    }
+  }
+  $("#stageCaption").innerHTML = html;
+}
+
+function applyZoom() {
+  const layer = $("#layer");
+  if (layer) layer.style.transform = "scale(" + (state.zoom / 100) + ")";
+}
+
+function renderDetail() {
+  const p = product();
+  const head = $("#detailHead");
+  const body = $("#detail");
+
+  if (state.partNo) {
+    head.innerHTML = '零件详情<span class="pane-meta">Part Detail</span>';
+    $("#detailFoot").innerHTML = 'Related Window<b>' + esc(part(state.partNo).name) + '</b>';
+    body.innerHTML = partDetailHTML(state.partNo);
+    return;
+  }
+
+  head.innerHTML = '子部件视图<span class="pane-meta">Subcomponents View</span>';
+  $("#detailFoot").innerHTML = 'Primary Window<b>Graphical Navigator</b>';
+
+  const q = state.query.trim().toLowerCase();
+  const list = p.assemblies.filter(a => {
+    if (!q) return true;
+    if (a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)) return true;
+    return a.parts.some(no => no.toLowerCase().includes(q) || part(no).name.toLowerCase().includes(q));
+  });
+
+  const totalParts = new Set(p.assemblies.flatMap(a => a.parts)).size;
+  const inView = p.assemblies.filter(a => a.view === state.viewId).length;
+
+  let html = '<div class="prod-brief"><p>' + esc(p.summary) + '</p>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><b>' + p.assemblies.length + '</b>装配件</div>' +
+      '<div class="kpi"><b>' + totalParts + '</b>零件</div>' +
+      '<div class="kpi"><b>' + inView + '/' + p.assemblies.length + '</b>当前视图</div>' +
+    '</div></div>';
+
+  if (!list.length) {
+    html += '<div class="empty-state"><div class="glyph">∅</div>' +
+      '<p>没有装配件或料号匹配「' + esc(state.query) + '」。</p>' +
+      '<button class="btn-sm" data-action="clear">清除检索</button></div>';
+    body.innerHTML = html;
+    return;
+  }
+
+  html += list.map(a => {
+    const n = assembleNo(a.id);
+    const sel = state.assemblyId === a.id;
+    const off = a.view !== state.viewId;
+    const flag = off ? '<span class="off-flag">不在当前视图</span>' : "";
+    let inner = '';
+    if (sel) {
+      inner = '<div class="part-list">' + a.parts.map(no => partRowHTML(no)).join("") + '</div>';
+    }
+    return '<div class="asm ' + (sel ? "sel" : "") + '" data-action="' + (off ? "locate" : "asm") + '" data-id="' + a.id + '">' +
+      '<span class="num">' + n + '</span>' +
+      '<div class="asm-main">' +
+        '<div class="asm-name">' + esc(a.name) + '</div>' +
+        '<div class="asm-desc">' + esc(a.desc) + '</div>' +
+        '<div class="asm-meta"><span>' + a.parts.length + ' 个零件</span><span class="sep2"></span>' +
+        '<span>' + a.view + '</span>' + flag + '</div>' +
+        inner +
+      '</div>' +
+      '<svg class="chev2" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>' +
+    '</div>';
+  }).join("");
+
+  body.innerHTML = html;
+  const selEl = body.querySelector(".asm.sel");
+  if (selEl) selEl.scrollIntoView({ block: "nearest" });
+}
+
+function partRowHTML(no) {
+  const it = part(no);
+  const av = AVAIL[it.av];
+  const assumed = it.assumed ? '<span class="av assumed">假设</span>' : "";
+  return '<div class="prow" data-action="part" data-no="' + no + '">' +
+    '<span class="pn">' + no + '</span>' +
+    '<span class="pinfo"><span class="pname">' + esc(it.name) + '</span>' +
+      '<span class="pmeta"><span class="av ' + av.cls + '">' + av.label + '</span>' + assumed +
+      '<span class="price">' + money(it.price) + '</span></span></span>' +
+    '<button class="add" data-action="add" data-no="' + no + '" aria-label="加入询价单">+</button>' +
+  '</div>';
+}
+
+function partDetailHTML(no) {
+  const it = part(no);
+  const av = AVAIL[it.av];
+  const used = USAGE[no] || [];
+  const asm = used[0] ? used[0].assembly : null;
+  const compat = Array.from(new Set(used.map(u => u.product.name)));
+  const also = used.length > 1
+    ? used.slice(1).map(u => u.product.short + ' / ' + u.assembly.name).join('、')
+    : "无，仅用于当前装配件。";
+
+  return '<button class="back" data-action="back">← 返回 ' + esc(asm ? asm.name : "装配件") + '</button>' +
+    '<div class="pd-kicker">零件号 / Part Number</div>' +
+    '<div class="pd-no-row"><span class="pd-no">' + no + '</span>' +
+      '<button class="copy" data-action="copy" data-no="' + no + '" title="复制料号">复制</button></div>' +
+    '<h3 class="pd-name">' + esc(it.name) + '</h3>' +
+    '<div class="pd-badges"><span class="av ' + av.cls + '">' + av.label + '</span>' +
+      (it.assumed ? '<span class="av assumed">假设数据</span>' : '<span class="av in" style="background:#f5f9fc;border-color:#dce7ef;color:#5e7183">来源于公开目录</span>') +
+      '<span class="av" style="color:#5e7183;border-color:#dce7ef;background:#f7fafc">' + esc(it.cat) + '</span></div>' +
+    '<p class="pd-desc">' + esc(it.desc) + '</p>' +
+    (it.assumed ? '<div class="assume-note"><span>ⓘ</span><span>该料号/描述为演示占位值，不代表 Waters 官方编号，正式采购前需向原厂核实。</span></div>' : '') +
+    '<div class="pd-block"><h4>技术参数</h4><dl>' +
+      it.specs.map(s => '<dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd>').join("") +
+      '<dt>包装</dt><dd>1 件</dd>' +
+    '</dl></div>' +
+    '<div class="pd-block"><h4>适配机型</h4><div class="compat">' + compat.map(esc).join("<br>") + '</div></div>' +
+    '<div class="pd-buy"><div class="pd-price">' + money(it.price) + '<small>演示价格，不含税</small></div>' +
+      '<button class="btn-primary" data-action="add" data-no="' + no + '">加入询价单</button></div>' +
+    '<div class="also"><strong>同时用于：</strong>' + esc(also) + '</div>';
+}
+
+function updateQuote() { $("#qcount").textContent = state.quote; }
+
+function renderAll() {
+  renderTree();
+  renderCrumb();
+  renderStage();
+  renderDetail();
+  updateQuote();
+}
+
+/* ================================================================= actions */
+function selectProduct(id) {
+  if (!PRODUCTS[id]) return;
+  state.productId = id;
+  state.viewId = PRODUCTS[id].views[0].id;
+  state.assemblyId = null;
+  state.partNo = null;
+  state.query = "";
+  const f = $("#finder");
+  if (f) f.value = "";
+  $("#finderClear").style.display = "none";
+  renderAll();
+}
+
+function setView(id) {
+  state.viewId = id;
+  renderStage();
+  renderDetail();
+}
+
+function selectAssembly(id) {
+  const p = product();
+  const a = p.assemblies.find(x => x.id === id);
+  if (!a) return;
+  if (state.assemblyId === id) {
+    state.assemblyId = null;
+  } else {
+    if (a.view !== state.viewId) { locateAssembly(id); return; }
+    state.assemblyId = id;
+  }
+  state.partNo = null;
+  renderStage();
+  renderDetail();
+}
+
+function locateAssembly(id) {
+  const a = product().assemblies.find(x => x.id === id);
+  if (!a) return;
+  state.viewId = a.view;
+  state.assemblyId = id;
+  state.partNo = null;
+  renderStage();
+  renderDetail();
+}
+
+function openPart(no) {
+  state.partNo = no;
+  renderDetail();
+}
+
+function addToQuote(no) {
+  state.quote += 1;
+  updateQuote();
+  toast("已加入询价单：" + no + " " + part(no).name);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function resetDemo() {
+  state.productId = "qsm";
+  state.viewId = "interior";
+  state.assemblyId = null;
+  state.partNo = null;
+  state.zoom = 100;
+  state.query = "";
+  state.quote = 0;
+  $("#finder").value = "";
+  $("#finderClear").style.display = "none";
+  renderAll();
+  toast("演示已重置");
+}
+
+/* flow presets */
+const FLOWS = [
+  ["enter", "01", "进入机型"],
+  ["view", "02", "切换视图"],
+  ["hover", "03", "悬停热点"],
+  ["select", "04", "选中装配件"],
+  ["part", "05", "下钻零件"],
+  ["empty", "06", "空结果"]
+];
+
+function renderFlow() {
+  const bar = $("#flow");
+  bar.innerHTML = '<span class="flow-label">交互状态</span>' +
+    FLOWS.map((f, i) =>
+      '<button class="flowchip" data-action="flow" data-flow="' + f[0] + '"><b>' + f[1] + '</b>' + f[2] + '</button>' +
+      (i < FLOWS.length - 1 ? '<span class="farrow">→</span>' : "")
+    ).join("");
+}
+
+function runFlow(key) {
+  if (key === "enter") {
+    selectProduct("qsm");
+    toast("① 从左侧层级树选择机型，图形定位入口自动展开");
+  } else if (key === "view") {
+    setView("exterior");
+    toast("② 视图切换：热点重新排布，编号在产品内保持稳定");
+  } else if (key === "hover") {
+    setView("interior");
+    const h = document.querySelector('.hotspot[data-id="mixer"]');
+    if (h) {
+      h.classList.add("sim-hover");
+      setTimeout(() => h.classList.remove("sim-hover"), 2600);
+    }
+    toast("③ 悬停热点：显示装配件名称与零件数，不改变右侧内容");
+  } else if (key === "select") {
+    setView("interior");
+    selectAssembly("mixer");
+    toast("④ 点击热点：右侧定位到 No.4，展开可订购零件");
+  } else if (key === "part") {
+    state.viewId = "interior";
+    state.assemblyId = "pump-head";
+    state.partNo = "700002595";
+    renderAll();
+    toast("⑤ 下钻零件：料号、状态、适配机型与假设标记");
+  } else if (key === "empty") {
+    state.query = "zzz-9999";
+    $("#finder").value = state.query;
+    $("#finderClear").style.display = "block";
+    renderDetail();
+    toast("⑥ 检索无结果：保留机型上下文，并提供清除入口");
+  }
+}
+
+/* design notes */
+const NOTES = [
+  ["层级入口", "分类 → 家族 → 机型三级树常驻左侧；当前机型高亮，并同步顶部面包屑（GPL Home Page 为根）。"],
+  ["图形化定位", "进入机型即渲染带编号热点的仪器示意图，默认 Interior，无需二次点击即可开始定位。"],
+  ["视图切换", "Interior / Exterior / Rear 三个视图各自持有热点集合；编号按装配件在产品内的固定顺序，切换视图不重排。"],
+  ["悬停反馈", "热点放大并浮出名称与零件数，只做预览，不改变右侧面板，避免误操作。"],
+  ["选中联动", "点击热点 → 图上红色选中环 + 右侧对应装配件卡片展开，子部件视图与图形双向对应。"],
+  ["跨视图定位", "装配件不在当前视图时，列表仍保留并标注「不在当前视图」，点击自动切换视图并定位。"],
+  ["仪器内检索", "在图形下方按装配件名或料号过滤；0 结果时保留机型上下文并给出清除入口。"],
+  ["零件下钻", "在右侧面板内完成装配件 → 零件 → 详情的下钻，不跳页；返回保留当前定位。"],
+  ["假设标注", "推断料号统一标记「假设」，详情内说明占位性质；设计标注面板列出全部推断点。"],
+  ["缩放", "100 / 125 / 150% 缩放作用于整层（示意图 + 热点），命中区域同步放大，保持可点击。"]
+];
+
+function renderNotes() {
+  $("#notesBody").innerHTML = NOTES.map((n, i) =>
+    '<div class="note-item"><span class="n">' + (i + 1) + '</span><div><h4>' + n[0] + '</h4><p>' + n[1] + '</p></div></div>'
+  ).join("");
+}
+
+/* ================================================================== events */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const a = el.dataset.action;
+  switch (a) {
+    case "cat": {
+      const id = el.dataset.id;
+      if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+      renderTree();
+      break;
+    }
+    case "prod": selectProduct(el.dataset.id); break;
+    case "home":
+    case "cat-jump":
+    case "fam-jump": toast("原型仅演示机型层级：已在层级的第三级。"); break;
+    case "view": setView(el.dataset.id); break;
+    case "asm": selectAssembly(el.dataset.id); break;
+    case "locate": locateAssembly(el.dataset.id); break;
+    case "part": openPart(el.dataset.no); break;
+    case "back": state.partNo = null; renderDetail(); renderStage(); break;
+    case "add": addToQuote(el.dataset.no); break;
+    case "copy": {
+      const no = el.dataset.no;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(no).then(() => toast("已复制料号 " + no), () => toast("料号 " + no));
+      } else {
+        toast("料号 " + no);
+      }
+      break;
+    }
+    case "zoom": state.zoom = Number(el.dataset.z); renderStage(); break;
+    case "clear": {
+      state.query = "";
+      $("#finder").value = "";
+      $("#finderClear").style.display = "none";
+      renderDetail();
+      break;
+    }
+    case "notes": {
+      state.notes = !state.notes;
+      $("#drawer").classList.toggle("open", state.notes);
+      break;
+    }
+    case "reset": resetDemo(); break;
+    case "quote": toast("询价单中有 " + state.quote + " 项，原型不提交真实询价。"); break;
+    case "flow": runFlow(el.dataset.flow); break;
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (state.notes) { state.notes = false; $("#drawer").classList.remove("open"); return; }
+    if (state.partNo) { state.partNo = null; renderDetail(); return; }
+    if (state.assemblyId) { state.assemblyId = null; renderStage(); renderDetail(); }
+  }
+});
+
+$("#treeQuery").addEventListener("input", e => {
+  state.treeQuery = e.target.value;
+  renderTree();
+});
+
+$("#finder").addEventListener("input", e => {
+  state.query = e.target.value;
+  $("#finderClear").style.display = state.query ? "block" : "none";
+  renderDetail();
+});
+
+/* ==================================================================== init */
+renderFlow();
+renderNotes();
+renderAll();
+</script>
+</body>
+</html>
