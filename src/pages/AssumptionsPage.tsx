@@ -90,8 +90,9 @@ export function AssumptionsPage() {
       <div className="container">
         <Breadcrumbs
           items={[
-            { label: "GPL Home Page", to: "/" },
-            { label: "Sources & assumptions" },
+            { label: "首页", to: "/" },
+            { label: "Waters 重建档案", to: "/catalog" },
+            { label: "数据来源与假设" },
           ]}
         />
 
@@ -280,7 +281,7 @@ export function AssumptionsPage() {
               procurement.
             </p>
             <div className="button-row">
-              <Link className="button button-primary" to="/">
+              <Link className="button button-primary" to="/catalog">
                 Return to the locator <ArrowRightIcon />
               </Link>
               <Link className="button button-secondary" to="/search">

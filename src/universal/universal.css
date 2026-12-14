@@ -1,0 +1,365 @@
+/* 图形化定位器增强样式：图例、详情、联动搜索与移动端分栏 */
+
+.atlas .at-search-clear {
+  border: 0;
+  background: transparent;
+  color: #8f9694;
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.atlas .at-search-clear:hover {
+  color: #fff;
+}
+
+.atlas .at-hud-note {
+  color: #8a908c;
+}
+
+.atlas .at-stage-legend {
+  border-top: 1px solid var(--at-line-soft);
+  padding: 10px 14px 12px;
+  gap: 6px;
+}
+
+.atlas .at-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--at-line-soft);
+  background: var(--at-surface);
+  border-radius: 999px;
+  padding: 3px 9px 3px 4px;
+  font-size: 10.5px;
+  color: var(--at-ink-soft);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+
+.atlas .at-legend-item:hover,
+.atlas .at-legend-item.is-active {
+  border-color: var(--at-accent);
+  background: var(--at-accent-soft);
+  color: #6b3418;
+}
+
+.atlas .at-legend-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--at-accent);
+  color: var(--at-accent);
+  font-family: var(--at-mono);
+  font-size: 8px;
+  background: #fff;
+}
+
+.atlas .at-legend-item.is-active .at-legend-dot {
+  background: var(--at-accent);
+  color: #fff;
+}
+
+.atlas .at-legend-item small {
+  font-family: var(--at-mono);
+  font-size: 8.5px;
+  color: var(--at-muted);
+}
+
+.atlas .at-legend-note {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--at-muted);
+}
+
+.atlas .at-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid #a3ada7;
+  background: #dfe4e0;
+  margin-left: 6px;
+}
+
+.atlas .at-legend-swatch-dark {
+  background: #242b2e;
+  border-color: #12181a;
+}
+
+.atlas .at-legend-swatch-accent {
+  background: #f7e5d8;
+  border-color: var(--at-accent);
+}
+
+.atlas .at-prov-note {
+  margin: 10px 0 14px;
+  padding: 9px 11px;
+  border-left: 2px solid var(--at-line);
+  background: var(--at-surface-2);
+  color: var(--at-ink-soft);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.atlas .at-detail-section h3 {
+  margin: 14px 0 6px;
+  font-family: var(--at-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--at-muted);
+}
+
+.atlas .at-docs-callout ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.atlas .at-docs-callout li {
+  margin-bottom: 4px;
+}
+
+.atlas .at-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.atlas .at-mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .atlas .at-mobile-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 12px 0;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  .atlas .at-mobile-tabs button {
+    flex: 1;
+    border: 1px solid var(--at-line);
+    background: var(--at-surface);
+    border-radius: 3px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: var(--at-ink-soft);
+  }
+
+  .atlas .at-mobile-tabs button.is-active {
+    background: var(--at-header);
+    border-color: var(--at-header);
+    color: var(--at-on-dark);
+    font-weight: 600;
+  }
+
+  .atlas .at-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas .at-workspace > .at-index,
+  .atlas .at-workspace > .at-stage,
+  .atlas .at-workspace > .at-detail {
+    display: none;
+  }
+
+  .atlas .at-workspace.at-mobile-stage > .at-stage,
+  .atlas .at-workspace.at-mobile-index > .at-index,
+  .atlas .at-workspace.at-mobile-detail > .at-detail {
+    display: block;
+  }
+
+  .atlas .at-detail {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .atlas .at-stage-title p {
+    font-size: 11.5px;
+  }
+
+  .atlas .at-stage-legend {
+    padding: 9px 10px 11px;
+  }
+}
+
+/* 细节排版与层级修正 */
+.atlas .at-brand small {
+  margin-left: 2px;
+}
+
+.atlas .at-header .at-doc-tag {
+  background: transparent;
+  border-color: #343c3f;
+  color: #a7aeab;
+  padding: 5px 9px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.atlas .at-header .at-doc-tag:hover {
+  border-color: var(--at-accent);
+  color: #fff;
+}
+
+.atlas .at-canvas-hud {
+  font-size: 10.5px;
+  line-height: 1.6;
+  padding: 8px 16px;
+}
+
+.atlas .at-canvas-hud .at-hud-note {
+  color: #9a9488;
+}
+
+.atlas .at-stage-legend .at-legend-item {
+  font-size: 11px;
+  padding: 4px 10px 4px 4px;
+}
+
+.atlas .at-detail .at-hierarchy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.atlas .at-detail .at-hierarchy-node {
+  display: flex;
+  flex: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  text-align: left;
+  border-top-width: 1px;
+  border-left: 2px solid var(--at-line);
+}
+
+.atlas .at-detail .at-hierarchy-node:hover {
+  border-left-color: var(--at-accent);
+  background: var(--at-accent-soft);
+}
+
+.atlas .at-detail .at-hierarchy-node strong {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.atlas .at-detail .at-hierarchy-node small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--at-mono);
+  font-size: 9px;
+  color: var(--at-muted);
+}
+
+.atlas .at-detail .at-hierarchy-node .at-count-pill {
+  flex: none;
+}
+
+.atlas .at-detail-inner h2 {
+  font-size: 21px;
+}
+
+.atlas .at-detail .at-copy {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.atlas .at-doc-link {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+/* 恢复按钮文字色：.atlas button{color:inherit} 会覆盖 .at-button 的声明 */
+.atlas .at-button {
+  color: var(--at-ink);
+}
+
+.atlas .at-button-primary {
+  color: #f6f2e8;
+  background: #1d2325;
+  border-color: #1d2325;
+}
+
+.atlas .at-button-primary:hover {
+  color: #fff;
+  background: var(--at-accent);
+  border-color: var(--at-accent);
+}
+
+.atlas .at-detail-actions {
+  flex-wrap: wrap;
+}
+
+.atlas .at-detail-actions .at-button-primary {
+  margin-left: auto;
+}
+
+.atlas .at-empty-list .at-button {
+  margin-top: 14px;
+}
+
+.at-canvas-swipe {
+  display: none;
+  padding: 5px 0 0;
+  font-family: var(--at-mono);
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  color: var(--at-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .at-canvas-swipe {
+    display: block;
+  }
+}
+
+@media (max-width: 1100px) {
+  .atlas .at-header .at-doc-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .atlas .at-header-sub {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .atlas .at-model-picker {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .atlas .at-model-picker .at-select-wrap {
+    max-width: 100%;
+  }
+
+  .atlas .at-prov {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .atlas .at-stage-title h1 {
+    font-size: 24px;
+  }
+}

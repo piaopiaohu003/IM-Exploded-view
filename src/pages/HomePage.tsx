@@ -74,11 +74,20 @@ export function HomePage() {
       <div className="container">
         <Breadcrumbs
           items={[
-            { label: "GPL Home Page", to: "/" },
-            { label: "Services & Support" },
+            { label: "首页", to: "/" },
+            { label: "Waters 重建档案", to: "/catalog" },
             { label: "Graphical Parts Locator" },
           ]}
         />
+        <div className="archive-banner">
+          <p>
+            <span className="kicker">Waters Archive</span>
+            本页是 Waters Graphical Parts Locator 的独立功能重建档案，保留原有分类、系列、机型与零件层级；
+            新的通用技术内容与跨品牌零件定位请返回
+            <Link to="/"> 平台首页</Link> 或进入 <Link to="/atlas">通用定位器</Link>。
+          </p>
+          <Link to="/about">关于本站 →</Link>
+        </div>
       </div>
 
       <section className="gpl-hero">

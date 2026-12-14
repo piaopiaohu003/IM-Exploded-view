@@ -125,8 +125,9 @@ export function SearchPage() {
       <div className="container">
         <Breadcrumbs
           items={[
-            { label: "GPL Home Page", to: "/" },
-            { label: "Part search" },
+            { label: "首页", to: "/" },
+            { label: "Waters 重建档案", to: "/catalog" },
+            { label: "零件搜索" },
           ]}
         />
 

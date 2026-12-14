@@ -34,7 +34,8 @@ export function FamilyPage() {
       <div className="container">
         <Breadcrumbs
           items={[
-            { label: "GPL Home Page", to: "/" },
+            { label: "首页", to: "/" },
+            { label: "Waters 重建档案", to: "/catalog" },
             { label: category.shortName },
             { label: `${family.shortName} Menu` },
           ]}
