@@ -415,6 +415,23 @@
   .up-btn:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
   .up-btn:disabled { opacity: .5; cursor: default; }
 
+  .locate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 3px;
+    background: var(--cyan);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .locate-btn:hover { background: var(--cyan-bright); }
+  .locate-btn svg { flex: 0 0 12px; }
+
   .overview {
     flex: 1;
     overflow: auto;
@@ -835,6 +852,12 @@
   <section class="pane stage">
     <div class="stage-bar">
       <button class="up-btn" data-action="up" id="upBtn" title="返回上一级">← 返回上一级</button>
+      <button class="locate-btn" data-action="enter-locator" id="locateBtn" title="进入图形化定位">
+        <svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="7" cy="7" r="4.6"/><path d="M7 1v2M7 11v2M1 7h2M11 7h2"/>
+        </svg>
+        图形化定位
+      </button>
       <div class="stage-title">
         <h1 id="stageTitle">—</h1>
         <p id="stageSub"></p>
@@ -1058,7 +1081,7 @@ function genericScene(p, viewId) {
 }
 
 const SCENES = {
-  qsm: {
+  "acquity-h-class-qsm": {
     interior: svgWrap(
       openDoor() + bodyShell("ACQUITY UPLC H-CLASS") + interiorShell() +
       /* degasser */
@@ -1115,7 +1138,7 @@ const SCENES = {
       '<rect x="470" y="204" width="44" height="14" rx="2" fill="#fff" stroke="#a8bccd"/>'
     )
   },
-  sm: {
+  "acquity-h-class-sm": {
     interior: svgWrap(
       openDoor() + bodyShell("ACQUITY UPLC H-CLASS") + interiorShell() +
       /* needle arm */
@@ -1157,7 +1180,7 @@ const SCENES = {
     ),
     exterior: svgWrap(bodyShell("ACQUITY UPLC H-CLASS") + exteriorShell())
   },
-  pda: {
+  "detector-2998": {
     interior: svgWrap(
       openDoor() + bodyShell("ACQUITY UPLC PDA") + interiorShell() +
       /* lamp housing */
@@ -1301,6 +1324,17 @@ function goUp() {
   else if (state.level === "category") goHome();
 }
 
+function enterLocator() {
+  let id = state.productId;
+  if (state.level === "family") id = familyById(state.focus).products[0];
+  else if (state.level === "category") id = categoryById(state.focus).families[0].products[0];
+  if (!id || !PRODUCTS[id]) return;
+  selectProduct(id);
+  toast("已进入 " + PRODUCTS[id].short + " 的图形化定位");
+  const stage = document.querySelector(".pane.stage");
+  if (stage && window.innerWidth <= 860) stage.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function renderCrumb() {
   const at = state.level;
   const sep = '<span class="sep">›</span>';
@@ -1383,7 +1417,7 @@ function renderOverview() {
       const p = PRODUCTS[id];
       const parts = partCountOf([id]);
       return ovCard("prod", id, p.short, p.summary,
-        [[p.assemblies.length, "装配件"], [parts, "零件"], [p.views.length, "视图"]], "打开图形定位 →");
+        [[p.assemblies.length, "装配件"], [parts, "零件"], [p.views.length, "视图"]], "图形化定位 →");
     }).join("");
   }
   $("#overview").innerHTML = '<div class="ov-head">' + esc(head) + '</div><div class="ov-grid">' + cards + '</div>';
@@ -1798,6 +1832,7 @@ document.addEventListener("click", e => {
     }
     case "prod": selectProduct(el.dataset.id); break;
     case "up": goUp(); break;
+    case "enter-locator": enterLocator(); break;
     case "home": goHome(); break;
     case "go-cat": goCategory(el.dataset.id); break;
     case "go-fam": goFamily(el.dataset.id); break;
